@@ -458,7 +458,7 @@ function emberCol(seed, tq){
   return h < .18 ? C.dkember : h < .55 ? C.red : h < .85 ? C.orange : C.yellow;
 }
 function drawLog(l, x0, y0){
-  const ch = !l.everLit ? 0 : isFinite(l.max) ? Math.min(1, (1 - l.fuel/l.max)*1.5 + .15) : Math.min(.55, .15 + (l.burnT || 0)/400);
+  const ch = !l.everLit ? 0 : isFinite(l.max) ? Math.min(1, Math.max((1 - l.fuel/l.max)*1.5, Math.min(.4, (l.burnT || 0)/400)) + .15) : Math.min(.55, .15 + (l.burnT || 0)/400);
   const wet = Math.min(1, l.wet/4) * .45;
   const tq = Math.floor(now*5);
   for (let r = 0; r < l.Hh; r++) for (let c = 0; c < l.L; c++){
@@ -573,12 +573,33 @@ const sStrike = () => {
 };
 const matchHissOff = () => { if (hissGain) hissGain.gain.setTargetAtTime(0, AC.currentTime, .08); };
 const sIgnite = () => { noise({type:'lowpass', f:120, f2:1400, dur:1.6, a:.4, g:.5}); noise({type:'bandpass', f:500, f2:1200, Q:.6, dur:1.2, a:.3, g:.2}); };
-// fire crackle: little clusters of dry clicks, with the odd louder snap
-const sPop = k => {
+// burning paper: quick clusters of dry, papery clicks
+const sPaperPop = k => {
   if (!AC) return;
   const n = 1 + ((Math.random()*4)|0);
   for (let i = 0; i < n; i++) noise({t:i*(.008+Math.random()*.02), type:'highpass', f:1500+Math.random()*3500, dur:.003+Math.random()*.008, a:.0007, g:(.08+Math.random()*.3)*k});
-  if (Math.random() < .12){ noise({type:'bandpass', f:2200+Math.random()*1500, Q:3, dur:.03, a:.001, g:.35*k}); knock({f:5 + Math.random()*2, g:.06*k}); }
+};
+// wood crackle: a dry, sharp snap (wide and short so it doesn't ring like a drip), often in a quick little burst
+const sCrackle = k => {
+  if (!AC) return;
+  const n = Math.random() < .55 ? 1 : 2 + ((Math.random()*3)|0);
+  let t = 0;
+  for (let i = 0; i < n; i++){
+    const g = (.22 + Math.pow(Math.random(), 2.4)*.8) * k * (i ? .45 + Math.random()*.4 : 1);
+    noise({t, type:'bandpass', f:2200 + Math.random()*1200, Q:.8, dur:.003 + Math.random()*.003, a:.0004, g:g*.45});     // the snap
+    noise({t, type:'bandpass', f:1000 + Math.random()*1700, Q:1.1 + Math.random()*.8, dur:.008 + Math.random()*.014, a:.0006, g});   // a little body
+    t += .008 + Math.random()*.03;
+  }
+};
+// a sap pocket bursting: a sharp snap, a hollow knock, then a few sparks ticking away
+const sSnap = k => {
+  if (!AC) return;
+  noise({type:'highpass', f:1600, dur:.007, a:.0005, g:.5*k});
+  noise({type:'bandpass', f:200 + Math.random()*160, Q:5, dur:.13, a:.001, g:.55*k});
+  knock({f:1.5 + Math.random()*.9, g:.32*k});
+  tone({type:'sine', f:150, f2:70, dur:.09, g:.1*k});
+  const m = 2 + ((Math.random()*4)|0);
+  for (let i = 0; i < m; i++) noise({t:.07 + Math.random()*.4, type:'bandpass', f:1800 + Math.random()*2400, Q:3, dur:.012 + Math.random()*.016, a:.0007, g:(.04 + Math.random()*.09)*k});
 };
 const sSplash = t => {
   noise({t, type:'lowpass', f:1800, dur:.09, a:.003, g:.75});
@@ -1080,12 +1101,14 @@ function update(dt){
   // burning
   const lit = logs.filter(l => l.lit && !l.flying);
   sumHeat = 0;
+  // one log at a time: the oldest lit log (lowest in the pile) does the burning down, like a timer per log
+  const burner = lit[0];
   for (const l of lit){
     l.heat = Math.min(1, l.heat + dt*.22);
     l.eff = l.heat * Math.min(1, l.fuel/(40*timeScale) + .15);
     sumHeat += l.eff;
     l.burnT = (l.burnT || 0) + dt;
-    l.fuel -= dt * timeScale / lit.length;
+    if (l === burner) l.fuel -= dt * timeScale;
   }
   let removed = false;
   for (let i = logs.length - 1; i >= 0; i--){
@@ -1094,7 +1117,7 @@ function update(dt){
       logs.splice(i,1); removed = true;
       ash = Math.min(1, ash + .25); embers = Math.min(1, embers + .5);
       for (let k = 0; k < 10; k++) parts.push({k:'spark', x:l.x+rand(0,l.L), y:l.y, vx:rand(-4,4), vy:rand(-14,-5), life:rand(.6,1.6), max:1.6});
-      sPop(1); sPop(.8);
+      sSnap(.9); sCrackle(.8);
     }
   }
   if (removed) reassignSlots();
@@ -1133,7 +1156,7 @@ function update(dt){
         if (!under && logs.length) under = logs.find(l => !l.flying);
         if (under) igniteLog(under);
       }
-      if (Math.random() < 6*dt*p.flare) sPop(.6);
+      if (Math.random() < 6*dt*p.flare) sPaperPop(.6);
       if (p.burn >= 1){
         for (let k = 0; k < 9; k++) parts.push({k:'flake', x:p.x+rand(0,5), y:p.y+rand(0,3), vx:rand(-3,3), vy:rand(-12,-5), life:rand(1.8,3.4), max:3.4, ph:rand(0,6), col: Math.random() < .5 ? [40,36,34] : [110,104,98]});
         papers.splice(i,1);
@@ -1172,7 +1195,7 @@ function update(dt){
         if (mallow.cook >= 1){ mallow.onFire = true; mallow.cook = 1; sPaperFlare(.5); say('YOUR MARSHMALLOW CAUGHT FIRE!'); }
       } else if (mallow.onFire && !mallow.gone){
         mallow.burnUp += dt / 3;
-        if (Math.random() < 4*dt) sPop(.4);
+        if (Math.random() < 4*dt) sCrackle(.4);
         if (mallow.burnUp >= 1){
           mallow.gone = true; mallow.onFire = false; mallow.goneAt = now;
           smokePuff(g.hx, g.hy - 2); sPuff(); say('IT BURNED UP'); stat('screen', 'marshmallow:burned-up');
@@ -1242,7 +1265,8 @@ function update(dt){
     const l = lit[(Math.random()*lit.length)|0];
     parts.push({k:'spark', x:CX + rand(-7,7), y:Math.min(...lit.map(o => o.y)) - rand(5, 8 + sumHeat*3), vx:rand(-2,2), vy:rand(-11,-4), life:rand(.8,2.2), max:2.2});
   }
-  if (AC && Math.random() < (sumHeat*3.5 + embers*.4)*dt) sPop(Math.min(1, .3 + sumHeat/2.5));
+  if (AC && Math.random() < (sumHeat*2.4 + embers*.5)*dt) sCrackle(Math.min(1, .35 + sumHeat/3));
+  if (AC && Math.random() < sumHeat*.05*dt) sSnap(Math.min(1, .55 + sumHeat/6));     // a pop every few seconds
 
   // particles
   for (let i = parts.length - 1; i >= 0; i--){
