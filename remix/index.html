@@ -53,6 +53,10 @@ main{flex:1;min-height:0;position:relative}
 @media (min-aspect-ratio:3/4){.stage{width:auto;aspect-ratio:9/16;border-radius:10px}}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .shield{position:absolute;inset:0;z-index:2}
+/* Curtain: covers TikTok's player while a video is paused or finished, because TikTok shows its own suggested videos then */
+.curtain{position:absolute;inset:0;z-index:2;background:#000;opacity:0;visibility:hidden;pointer-events:none}
+.curtain img.tt{filter:brightness(.55)}
+.stage.held .curtain{opacity:1;visibility:visible}
 .paused-badge{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none;opacity:0;transition:opacity .15s}
 /* "Tap for sound": shown in the middle of a video the device started muted */
 .snd-cta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;border:0;background:none;padding:0;cursor:pointer;display:flex;--cta-bg:#FF3D7F;--cta-ink:#fff;--cta-glow:rgba(255,61,127,.45)}
@@ -1379,7 +1383,7 @@ function renderFeed(startId){
     const a=avatarFor(v.handle),c=creator(v.handle),fol=isFollowing(v.handle);
     return `<article class="slide" data-i="${i}" data-id="${v.id}">
       <div class="stage">
-        ${v.demo?fakeStage(v):`<div class="slot"></div>`}
+        ${v.demo?fakeStage(v):`<div class="slot"></div><div class="curtain" data-tt="${esc(v.postId||"")}"></div>`}
         <div class="shield" aria-label="Tap to pause or play"></div>
         ${v.demo?"":`<button class="snd-cta" hidden aria-label="Tap for sound"><span class="pulse" aria-hidden="true"></span><span class="in"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11"/></svg>Tap for sound</span></button>`}
         <div class="paused-badge"><span><svg width="64" height="64" viewBox="0 0 24 24" fill="rgba(255,255,255,.85)"><path d="M8 5l11 7-11 7z"/></svg></span></div>
@@ -1433,7 +1437,7 @@ function soundIcon(on=soundOn){return on
 function wireSlide(sl){
   const id=sl.dataset.id,i=+sl.dataset.i;
   sl.querySelector(".snd-cta")?.addEventListener("click",()=>restoreSound(players.get(i)));
-  sl.querySelector(".shield").addEventListener("click",()=>{const p=players.get(i);if(!p)return;if(p.autoMuted&&restoreSound(p))return;p.playing?ctl(p,"pause"):ctl(p,"play")});
+  sl.querySelector(".shield").addEventListener("click",()=>{const p=players.get(i);if(!p)return;if(p.autoMuted&&restoreSound(p))return;if(p.playing){hold(p,true);ctl(p,"pause")}else ctl(p,"play")});
   sl.querySelectorAll(".who").forEach(b=>b.addEventListener("click",e=>openCreator(e.currentTarget.dataset.creator)));
   sl.querySelector(".fav").addEventListener("click",e=>{
     const d=D(),b=e.currentTarget,on=!d.favorites.includes(id);
@@ -1486,7 +1490,7 @@ function mount(sl,k){
   p.fail=setTimeout(()=>{if(!p.ready)sl.querySelector(".fail").classList.add("show")},9000);
   players.set(k,p);
 }
-function unmount(k){const p=players.get(k);{const c=p.slide&&p.slide.querySelector(".snd-cta");if(c)c.hidden=true}if(p.kind==="demo")clearInterval(p.timer);else{clearTimeout(p.fail);p.iframe.remove()}p.slide.querySelector(".progress i").style.width="0";players.delete(k)}
+function unmount(k){const p=players.get(k);hold(p,false);{const c=p.slide&&p.slide.querySelector(".snd-cta");if(c)c.hidden=true}if(p.kind==="demo")clearInterval(p.timer);else{clearTimeout(p.fail);p.iframe.remove()}p.slide.querySelector(".progress i").style.width="0";players.delete(k)}
 function stopAllPlayers(){clearTimeout(seenTimer);[...players.keys()].forEach(unmount);activeIdx=-1}
 function ctl(p,action){
   if(p.kind==="demo"){
@@ -1500,6 +1504,7 @@ const wantPlay=p=>!!p&&p.want&&tab==="feed"&&players.get(activeIdx)===p;
 /* A video you swiped away from that keeps going gets told again, and reloaded if it still won't stop. */
 function hush(p){if(p.kind!=="tt")return;send(p,"pause");send(p,"mute");p.strays=(p.strays||0)+1;
   if(p.strays>3){const k=[...players.entries()].find(([,x])=>x===p);if(k){const sl=p.slide;unmount(k[0]);if(Math.abs(k[0]-activeIdx)<=1)mount(sl,k[0])}}}
+function hold(p,on){const st=p&&p.slide&&p.slide.querySelector(".stage");if(st&&p.kind==="tt")st.classList.toggle("held",on)}
 function send(p,type,value){try{p.iframe.contentWindow.postMessage({type,value,"x-tiktok-player":true},"*")}catch(e){}}
 function pauseAll(){players.forEach(p=>{p.want=false;if(p.kind==="demo"||p.ready)ctl(p,"pause")})}
 window.addEventListener("message",ev=>{
@@ -1509,7 +1514,7 @@ window.addEventListener("message",ev=>{
   const sl=p.slide;
   switch(d.type){
     case "onPlayerReady":p.ready=true;clearTimeout(p.fail);sl.querySelector(".fail").classList.remove("show");send(p,soundOn?"unMute":"mute");send(p,p.want&&tab==="feed"?"play":"pause");break;
-    case "onStateChange":p.playing=d.value===1;if(p.playing&&!wantPlay(p)){p.pendingUnmute=false;hush(p);break}if(p.playing)p.strays=0;if(p.playing&&p.pendingUnmute){p.pendingUnmute=false;send(p,"unMute")}sl.querySelector(".paused-badge").classList.toggle("show",d.value===2&&p.want);break;
+    case "onStateChange":p.playing=d.value===1;if(d.value===1)hold(p,false);else if(d.value===0||d.value===2)hold(p,true);if(p.playing&&!wantPlay(p)){p.pendingUnmute=false;hush(p);break}if(p.playing)p.strays=0;if(p.playing&&p.pendingUnmute){p.pendingUnmute=false;send(p,"unMute")}sl.querySelector(".paused-badge").classList.toggle("show",d.value===2&&p.want);break;
     case "onCurrentTime":{const v=d.value||{};if(!wantPlay(p)){if(p.lastT!=null&&v.currentTime>p.lastT+.05)hush(p);p.lastT=v.currentTime;break}p.lastT=null;if(v.duration)sl.querySelector(".progress i").style.width=(100*v.currentTime/v.duration)+"%";break}
     case "onMute":{const m=d.value===true||d.value===1;
       if(m&&soundOn&&justTapped(p)&&p.tries<2){p.tries++;setTimeout(()=>{if(!wantPlay(p))return;if(p.playing)send(p,"unMute");else{p.pendingUnmute=true;send(p,"play")}},250);break}
