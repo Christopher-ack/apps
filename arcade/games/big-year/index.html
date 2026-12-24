@@ -2,9 +2,16 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Big Year</title>
-<script>/* AP-7 */try{(function(){var s=JSON.parse(localStorage.getItem('birding-settings')||'{}'),m=['central','west','pacific','caribbean','britain'].indexOf(s.map)>=0?s.map:'east',pr=(function(){try{var n=JSON.parse(sessionStorage.getItem('birding-progress-next')||'null');if(n&&Date.now()-(n.at||0)<600000)return n}catch(e){}return null})()||JSON.parse(localStorage.getItem('birding-progress-v1')||'null');if(pr&&pr.map)m=pr.map;
-  if(pr&&(pr.arrive||pr.fast||pr.xy)&&(pr.map||'east')===m&&Date.now()-(pr.at||0)<600000)document.documentElement.classList.add('arriving')})()}catch(e){}</script>
+<title>Big Year new look test</title>
+<meta name="claude:search" content="Playable test copy of the birding game Big Year with a flat, bright new art style. Walk or drive a 3/4-view map, raise binoculars and log birds.">
+<script>/* CL-1 Classic Map: a locked copy of version 70.1 in classic/. Traveling to another region from it comes back to the regular game. */
+window.BYCL=(function(){try{var S=sessionStorage,L=localStorage;if(S.getItem('birding-classic')!=='1')return false;var n=JSON.parse(S.getItem('birding-classic-next')||'null');
+  if(n&&n.map&&n.map!=='east'&&Date.now()-(n.at||0)<600000){S.removeItem('birding-classic');S.removeItem('birding-classic-next');S.removeItem('birding-mp');if(n.map==='central'){n.join=[29830,35507,0,Math.PI];delete n.arrive}
+    var j=JSON.stringify(n),s=JSON.parse(L.getItem('birding-settings')||'{}');s.map=n.map;s.play='free';L.setItem('birding-settings',JSON.stringify(s));L.setItem('birding-progress-v1',j);S.setItem('birding-progress-next',j);L.removeItem('birding-classic-progress');return false}
+  document.documentElement.classList.add('classic');return true}catch(e){return false}})();
+window.byClassic=function(on){try{var S=sessionStorage,L=localStorage;S.removeItem('birding-mp');if(on){var s=JSON.parse(L.getItem('birding-settings')||'{}');s.map='east';L.setItem('birding-classic-settings',JSON.stringify(s));S.setItem('birding-classic','1')}else S.removeItem('birding-classic')}catch(e){}location.reload()};</script>
+<script>/* AP-7 */try{(function(){var s=JSON.parse(localStorage.getItem(window.BYCL?'birding-classic-settings':'birding-settings')||'{}'),m=['central','west','pacific','caribbean','britain','attu'].indexOf(s.map)>=0?s.map:'east',pr=(function(){try{var n=JSON.parse(sessionStorage.getItem(window.BYCL?'birding-classic-next':'birding-progress-next')||'null');if(n&&Date.now()-(n.at||0)<600000)return n}catch(e){}return null})()||JSON.parse(localStorage.getItem(window.BYCL?'birding-classic-progress':'birding-progress-v1')||'null');if(pr&&pr.map)m=pr.map;
+  if(pr&&(pr.arrive||pr.fast||pr.xy||pr.join)&&(pr.map||'east')===m&&Date.now()-(pr.at||0)<600000)document.documentElement.classList.add('arriving')})()}catch(e){}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Crimson+Pro:ital,wght@1,500&display=swap">
@@ -516,7 +523,136 @@ body.gp-console .phone .widget{margin:6px 14px 2px;padding:10px 12px}body.gp-con
 .msw-map{background:linear-gradient(135deg,#94cbec 0 28%,#f7edcd 28% 34%,#a9d293 34% 60%,#e1eabe 60%)}.msw-sat{background:linear-gradient(135deg,#2a7cc0 0 20%,#5fcad6 20% 28%,#e7d4a0 28% 34%,#3f6e2e 34% 62%,#b3ad66 62%)}
 .arriving #title{display:none!important}
 html.arriving body{background:#1f3a2c}
+
+/* CL-1 */
+.title .classic{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;margin:4px 0 0;padding:9px 18px 9px 12px;border-radius:999px;border:2px solid rgba(255,243,207,.45);background:rgba(16,38,28,.55);color:#fff3cf;font:600 15px/1.2 var(--font-ui);box-shadow:none;cursor:pointer}
+.title .classic:hover,.title .classic:focus-visible{background:rgba(47,143,91,.55);border-color:#fff3cf}.title .classic svg{width:20px;height:20px;flex:none}.title .classic span{color:#d9ead9;font-weight:500}
+.title .cbreak{flex:0 0 100%;height:0;margin:0}
+@media (max-height:480px) and (min-width:600px){.title h1{font-size:44px}.title{gap:5px}.modes{width:min(860px,94%);margin-top:6px}.title .mode{flex:1 1 0;max-width:none;flex-wrap:nowrap}.title .mode .msub{display:none}.title .mode b{white-space:nowrap}}
+/* HM-11 */.setting.hcard{flex-direction:column;align-items:stretch;gap:7px}.hbig{display:flex;align-items:baseline;gap:10px}.phone .setting .hbig b{font-size:46px;line-height:1;color:#b32f26}.phone .setting .hbig span{font-size:17px}.hbar{display:block;height:10px;border-radius:6px;background:#ece7da;overflow:hidden}.hbar i{display:block;height:100%;border-radius:6px;background:#2f8f5b}.hrow{display:flex;justify-content:space-between;gap:12px;font:inherit;font-size:14.5px;color:inherit;background:none;border:0;padding:5px 0;text-align:left;width:100%}button.hrow{min-height:40px;align-items:center;cursor:pointer;border-top:1px solid rgba(43,58,47,.1)}
 </style>
+<style id="newLook">
+/* LK12 on-screen controls: solid, flat, one deep green; no blur or heavy shadows */
+:root{--glass:rgba(27,62,50,.9);--glass-line:transparent}
+.glass,.act{-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;box-shadow:0 3px 0 rgba(12,34,26,.22)}
+.wedge .wp{fill:rgba(27,62,50,.9);stroke:none}.wedge .wa{opacity:1;stroke-width:5}
+.wedge .disk{filter:none}.wedge .lbl{text-shadow:none;font-weight:600;font-size:11px}
+.knob,.act .disk{background:#fffdf4;box-shadow:0 3px 0 rgba(12,34,26,.35)}.act.on .disk{background:#ffc93c}
+.knob::after{border-color:rgba(27,62,50,.16)}
+.compass{filter:drop-shadow(0 3px 0 rgba(12,34,26,.25))}
+@media (min-width:621px) and (max-width:1040px){.status{left:calc(224px + env(safe-area-inset-left,0px));transform:none;max-width:calc(100% - 396px);font-size:14px}}
+#msgBanner:not(.show),#mpBanner:not(.on){box-shadow:none}
+</style>
+<script>if(window.BYCL)document.getElementById('newLook').remove()</script>
+<style id="ui2">
+@font-face{font-family:'BY Digits';src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+30-39;font-weight:100 900;size-adjust:122%}
+/* LC-A thumb arc: one main button, two small ones, and a yellow button only when there is something to use */
+.actions{left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:220px;height:132px;pointer-events:none}
+.actions>button{pointer-events:auto}
+.actions .wslot,.actions .wg,.wedge.n{display:none!important}
+.act{left:0;top:auto;bottom:0;width:72px;height:72px;background:#1b3e32;box-shadow:none}
+.act::after{display:none}
+.act .disk{width:62px;height:62px;background:#fff8e3;box-shadow:none}.act .disk svg{width:38px;height:38px}
+.act.on{background:#8a5f00}.act.on .disk{background:#ffc93c}
+.wedge,.wedge.w,.wedge.e,.wedge.s{inset:auto;clip-path:none;-webkit-clip-path:none;width:44px;height:44px;border-radius:50%;background:#1b3e32;color:#fff8e3;display:grid;place-items:center}
+.wedge .ic,.wedge.w .ic,.wedge.e .ic,.wedge.s .ic{position:static;transform:none;display:flex;align-items:center;gap:6px}
+.wedge .disk{width:24px;height:24px;color:inherit}.wedge .disk svg{width:24px;height:24px}
+.wedge.gear .lbl,.wedge.pish .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wedge.gear{left:4px!important;bottom:82px!important}.wedge.pish{left:60px!important;bottom:64px!important}
+.wedge.use{left:84px!important;bottom:4px!important;width:auto;padding:0 16px 0 12px;border-radius:22px;background:#ffc93c;color:#17302a}
+.wedge.use .lbl{font-size:16px;font-weight:600;color:#17302a}
+.wedge.use:disabled{display:none}
+.wedge.hot .disk{animation:none}.wedge.pressed{transform:scale(.93)}.wedge.gear.pressed,.wedge.pish.pressed{background:#2f8f5b}
+.wedge:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wedge:disabled{opacity:.45}
+body.joy-left .actions{left:auto;right:calc(22px + env(safe-area-inset-right,0px))}
+body.joy-left .act{left:auto;right:0}body.joy-left .wedge.gear{left:auto!important;right:4px}body.joy-left .wedge.pish{left:auto!important;right:60px}body.joy-left .wedge.use{left:auto!important;right:84px}
+.zoombar{left:calc(30px + env(safe-area-inset-left,0px));bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+body.joy-left .zoombar{right:calc(30px + env(safe-area-inset-right,0px))}
+/* the dashed ring on the stick is the slow-walk zone */
+.joy::before{inset:41px;transition:border-color .12s,background .12s}
+.joy .knob{width:48px;height:48px;margin:-24px 0 0 -24px}.knob::after{inset:12px}
+.joy.slow::before{border:3px solid #8fdc9e;background:rgba(143,220,158,.18)}
+/* PH-C1 the black phone, graphite edge */
+#journal .phone{width:min(400px,100%);border:4px solid transparent;border-radius:54px;padding:8px;background:linear-gradient(#0a0b0c,#0a0b0c) padding-box,linear-gradient(135deg,#8b9199 0%,#3a3e44 22%,#1c1e21 50%,#40444a 78%,#969ca4 100%) border-box;box-shadow:0 22px 50px rgba(0,0,0,.55)}
+#journal .phone.side{width:min(860px,100%);height:min(400px,100%)}
+#journal{padding-block:12px}
+.phone .screen{border-radius:42px}
+.phk{position:absolute;width:5px;border-radius:3px}
+.phk.l{left:-9px;top:128px;height:174px;background:linear-gradient(#6a7077 0 30px,transparent 30px 52px,#6a7077 52px 108px,transparent 108px 118px,#6a7077 118px)}
+.phk.r{right:-9px;top:196px;height:86px;background:#6a7077}
+.phone.side .phk{width:auto;height:5px;top:auto}.phone.side .phk.l{left:128px;width:174px;bottom:-9px;background:linear-gradient(90deg,#6a7077 0 30px,transparent 30px 52px,#6a7077 52px 108px,transparent 108px 118px,#6a7077 118px)}.phone.side .phk.r{right:auto;left:200px;width:86px;top:-9px}
+.phone .island{top:10px;background:#08090a}.phone .island i{position:absolute;right:9px;top:8px;width:12px;height:12px;border-radius:50%;background:#16243a;box-shadow:inset 0 0 0 2px #22262b,inset 3px 3px 0 2px #3f6da8}
+.phone .screen,.phone .screen button,.phone .screen select,.phone .screen input,.phone .screen label,.phone .hand,.phone .dayhead,.phone .spcard .seen,.phone .dsci,.phone .spcard i,.phone h2 small,.phone .marks li,.phone .txt,.phone .empty,#msgBanner{font-family:'BY Digits','Pixelify Sans',ui-monospace,Menlo,monospace;font-variant-ligatures:none}
+.phone .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.phone .screen.px{image-rendering:pixelated}
+.phone .phstat{height:44px;font-size:16px}
+.phone .apphead{padding:4px 8px 8px 10px;gap:6px}.phone .apphead h2{font-size:24px}.phone .apphead h2 small{font-size:13.5px;color:#59625b;margin-top:2px}
+.phone .phback{width:36px;height:44px;padding:0;display:grid;place-items:center;color:#22693f}
+.phone .xbtn{width:44px;height:44px;background:radial-gradient(circle,#e4e3dc 0 17px,transparent 17.5px);color:#1c2420}
+.phone .tabs{padding:0 14px 10px;gap:8px}.phone .tab{min-height:40px;padding:0 16px;font-size:15px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #d9d8cf}.phone .tab[aria-selected="true"]{background:#1f4a3a;box-shadow:none}
+.phone .panel{padding:2px 14px 18px}
+.phone .homebar{position:relative}
+.phone .homebar button{width:124px;height:22px;background:linear-gradient(currentColor,currentColor) center/124px 5px no-repeat;border-radius:3px;color:rgba(28,36,32,.55)}.phone[data-app=home] .homebar button,.phone[data-app=weather] .homebar button{background:linear-gradient(currentColor,currentColor) center/124px 5px no-repeat;color:rgba(255,255,255,.92)}
+/* home */
+.phone[data-app=home] .phstat{color:#fff;text-shadow:0 0 3px rgba(20,40,40,.8)}
+.homeui{box-sizing:border-box;min-height:100%;padding:8px 14px 4px;display:flex;flex-direction:column;gap:10px}
+.homeui small{display:block;font-size:14px;color:#46514a;line-height:1.25}
+.homeui .hw{display:flex;flex-direction:column;gap:10px}.homeui .hsp{flex:1}
+.homeui .card{box-sizing:border-box;width:100%;border:0;border-radius:22px;background:rgba(255,254,248,.9);color:#1c2420;box-shadow:0 6px 16px rgba(20,40,40,.2);text-align:left}
+.card.count{padding:13px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+.card.count b{display:block;font-size:33px;line-height:1.12;font-weight:700}.card.count .bar{grid-column:1/-1;height:8px;border-radius:4px;background:rgba(28,36,32,.14);overflow:hidden}.card.count .bar i{display:block;height:100%;border-radius:4px;background:#2f8f5b}
+.card.count .none{text-align:right}
+.lastb{border:0;padding:0;background:none;cursor:pointer;text-align:center;border-radius:12px}.lastb img{display:block;width:92px;height:63px;object-fit:cover;border-radius:12px;margin-bottom:3px}.lastb small{font-size:12.5px}
+.card.note{min-height:60px;padding:9px 14px 9px 10px;display:flex;align-items:center;gap:12px;cursor:pointer}.card.note b{display:block;font-size:16px}.card.note .ic{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center}.card.note .ic svg{width:25px;height:25px}
+.lastb:focus-visible,.card.note:focus-visible{outline:3px solid #ffd34a;outline-offset:2px}
+.phone .apps.two,.phone .apps.dock{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 2px;padding:4px 4px 12px}
+.phone .apps.dock{padding:12px 4px 10px;border-radius:28px;background:rgba(255,254,248,.88)}
+.phone .app{font-size:13px;font-weight:600;gap:6px;text-shadow:0 0 3px rgba(20,40,20,.95),0 1px 3px rgba(20,40,20,.9)}.phone .dock .app{color:#1c2420;text-shadow:none;font-weight:500;font-size:12.5px}
+.phone .app .ic{width:56px;height:56px;border-radius:15px;box-shadow:inset 0 2px 0 rgba(255,255,255,.38),inset 0 -3px 0 rgba(0,0,0,.16),0 3px 6px rgba(20,30,24,.32)}.phone .app .ic svg{width:35px;height:35px}
+/* cards inside the apps */
+.fgtools{gap:8px;margin:0 0 8px}.fgtools input{flex:1 1 calc(100% - 56px);height:44px;box-sizing:border-box;padding:0 12px 0 38px;border:0;border-radius:14px;box-shadow:inset 0 0 0 1px #d9d8cf;font-size:15px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%2720%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2359625b%27 stroke-width=%272.4%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2710.5%27 cy=%2710.5%27 r=%276%27/%3E%3Cpath d=%27M15 15l5 5%27/%3E%3C/svg%3E") no-repeat 11px center}
+.fgf{position:relative;width:48px;height:44px;border:0;padding:0;border-radius:14px;background:#1f4a3a;color:#fff;display:grid;place-items:center;cursor:pointer}.fgf i{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;border-radius:10px;background:#d8372b;font:600 12.5px/19px inherit;font-style:normal;text-align:center}.fgf:focus-visible{outline:3px solid #ffd34a;outline-offset:2px}
+.fgtools select{flex:1 1 44%;height:42px;border:0;box-shadow:inset 0 0 0 1px #d9d8cf;border-radius:12px;font-size:14px}.fgtools:not(.open) select{display:none}.fgtools:not(.open)~.fgk{display:none}
+.fgcount{font-size:13px;color:#59625b}
+.fglist{gap:8px}.fgrow{box-sizing:border-box;width:100%;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:7px 10px 7px 7px;border:0;border-radius:16px;background:#fff;box-shadow:0 1px 3px rgba(28,36,32,.16);content-visibility:auto;contain-intrinsic-size:auto 77px}
+.fgrow img{width:92px;height:63px;border-radius:11px}.fgrow b{font-size:16px;font-weight:600}.fgrow i{font-size:12.5px;color:#59625b}.fgrow.sel{box-shadow:inset 0 0 0 3px #2f8f5b}.fgrow:focus-visible{border-radius:16px}
+.phone .plate{border:0;border-radius:20px}.phone .detail{gap:12px}
+.phone .views{gap:6px;margin-top:10px;flex-wrap:nowrap}.phone .views button{flex:1;height:44px;padding:0;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #d9d8cf;font-size:15px;font-weight:500}.phone .views button[aria-pressed="true"]{background:#1f4a3a;color:#fff;box-shadow:none}
+.fcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}.fcards span{padding:9px 4px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(28,36,32,.14);text-align:center}.fcards small{display:block;font-size:12.5px;color:#59625b}.fcards b{font-size:14.5px;font-weight:600}
+.phone .facts{align-items:center}.phone .facts>span:not(.fgic):not(.abtag){background:#e8e7df;color:#2b332d;font-weight:500}
+.dcard{padding:13px 14px;border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(28,36,32,.14);margin:0 0 10px}.dcard .sub{margin:0 0 8px;font-size:18px;letter-spacing:0;text-transform:none;font-weight:700;color:#1c2420}.dcard .marks{margin:0}.phone .marks li,.phone .dcard .txt{font-size:15px}.phone .dcard .btn{font-size:14px}.dcard .hand{margin:0}
+.msg{box-shadow:0 1px 3px rgba(28,36,32,.12);padding:11px 13px}.msg p{font-size:15px}.msg .from{font-size:13px;color:#22693f}.msg.alert{background:#fff;max-width:96%;box-shadow:0 2px 8px rgba(28,36,32,.18)}.msg.alert .from{color:#b3271c}.msg .mt{display:block;font-size:19px;font-weight:700;margin:2px 0 4px}.msg.new{box-shadow:0 0 0 3px #34b957}
+.msg .meta{font-size:13px;color:#59625b}.msg .meta button{font-size:14px;min-height:30px}.msg .onmap{display:block;width:100%;height:46px;margin-top:8px;border:0;border-radius:14px;background:#1f4a3a;color:#fff;font-size:16px;font-weight:600;cursor:pointer}.msg .onmap:focus-visible{outline:3px solid #ffd34a}
+.phone[data-app=weather] .phback,.phone[data-app=weather] .phstat,.phone[data-app=weather] .apphead h2{color:#fff}.phone[data-app=weather] .phstat,.phone[data-app=weather] .apphead,.wxnow{text-shadow:0 0 4px rgba(20,40,80,.65)}.phone[data-app=weather] .apphead h2 small{color:#fff}.phone[data-app=weather] .xbtn{background:radial-gradient(circle,rgba(20,58,104,.7) 0 17px,transparent 17.5px);color:#fff}
+.wxcard{background:rgba(20,52,92,.74);box-shadow:none;border-radius:20px}.wxh{border:0;padding:0 0 0 2px;font-size:13.5px;letter-spacing:.04em;opacity:1}.wxt{background:rgba(255,255,255,.13)}.wxt[aria-pressed="true"]{background:#fffef8;color:#1c2420;box-shadow:none}.wxt[aria-pressed="true"] svg path[fill="#fff"],.wxt[aria-pressed="true"] svg g[fill="#fff"]{fill:#8fb4cc}.wxt[aria-pressed="true"] svg [stroke="#fff"]{stroke:#6fa3c2}
+.phone .setting,.phone .region,.phone .logrow,.phone .kitc,.phone .spcard,.phone .notelist,.phone .habc{border-radius:18px;box-shadow:0 1px 3px rgba(28,36,32,.14)}.phone .setting b{font-size:16px}.phone .setting span{font-size:13.5px}
+.phone .chipb{border-radius:14px;min-height:38px}
+.setting.walls{display:block}.setting.walls .wl{display:block;margin:2px 0 10px;min-height:18px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px 8px}
+.wgrid button{border:0;padding:0;background:none;color:#1c2420;font-size:12.5px;line-height:1.2;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:14px}
+.phone .setting .wp{display:grid;place-items:center;box-sizing:border-box;width:100%;aspect-ratio:3/5;border-radius:14px;background:#e4e3dc center 62%/cover no-repeat;image-rendering:pixelated;box-shadow:inset 0 0 0 1px rgba(28,36,32,.15)}.wgrid .wp.ph{image-rendering:auto}.wgrid .wp small{padding:4px;font-size:12px;color:#59625b}
+.wgrid button[aria-pressed="true"] .wp{box-shadow:0 0 0 2px #fff,0 0 0 5px #2f8f5b}.wgrid button[aria-pressed="true"]{font-weight:700}.wgrid button:focus-visible{outline:3px solid #ffd34a;outline-offset:6px}.wgrid button:disabled{cursor:default;color:#59625b}
+/* the phone held sideways */
+.phone.side .phstat{position:absolute;left:0;top:0;bottom:0;width:46px;height:auto;padding:0}.phone.side .phstat>span:not(.island),.phone.side .sicons{display:none}
+.phone.side .island{left:10px;top:50%;width:28px;height:100px;transform:translateY(-50%)}.phone.side .island i{right:8px;top:auto;bottom:9px}
+.phone.side .screen{padding-left:46px}.phone.side .homebar{display:none}.phone.side .apphead{padding:8px 14px 6px 4px}.phone.side .tabs{padding:0 18px 8px 8px}.phone.side .panel{padding:2px 20px 14px 8px}
+.phone.side .homeui{flex-direction:row;align-items:stretch;gap:16px;padding:14px 18px 14px 6px}.phone.side .hsp{display:none}.phone.side .hw{flex:0 0 272px;justify-content:flex-start}
+.phone.side .ha{flex:1;align-self:center;padding:14px 6px 10px;border-radius:28px;background:rgba(255,254,248,.88);display:flex;flex-direction:column-reverse;gap:10px}.phone.side .apps{padding:0!important;background:none!important}.phone.side .app{color:#1c2420;text-shadow:none;font-weight:500;font-size:13.5px}.phone.side .app .ic{width:60px;height:60px}
+.phone.side .panel.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:14px;overflow:hidden;padding:0 14px 0 8px}.split>div{min-height:0;overflow-y:auto;padding:2px 4px 14px}.split .dname{font-size:22px}.split .plate canvas{aspect-ratio:3/2}
+.phone.side .chat{max-width:540px;margin:0 auto}
+.phone.side .wxw{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 16px}.phone.side .wxnow{grid-row:1/9;align-self:start;position:sticky;top:10px}
+.phone.side:not([data-app=home]):not([data-app=guide]) .setting.walls .wgrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+@media (min-width:620px) and (max-height:520px){body:not(.gp-console) .phone.side .tabs{position:absolute;right:64px;top:8px;padding:0;z-index:1}}
+.phone.side .lastb img{width:82px;height:56px}.phone.side .panel.split{gap:10px}
+.toast{width:max-content;max-width:min(620px,calc(100% - 32px));box-sizing:border-box;white-space:normal;text-align:center;border-radius:20px;line-height:1.25;text-wrap:balance}
+@media (min-width:621px) and (max-width:1040px){.toast{max-width:calc(100% - 330px);top:calc(62px + env(safe-area-inset-top,0px))}}
+/* Pocket Arcade: the phone fills the little screen */
+body.gp-console #journal{padding-block:8px 0}body.gp-console #journal .phone{border-bottom:0;padding-bottom:0;box-shadow:0 22px 50px rgba(0,0,0,.55)}
+body.gp-console .phone .app .ic{width:52px;height:52px}body.gp-console .phone .apps.two,body.gp-console .phone .apps.dock{gap:10px 2px;padding:6px 4px 8px}
+</style>
+<script>if(window.BYCL)document.getElementById('ui2').remove()</script>
+
 
 <canvas id="game" aria-label="Birding game world"></canvas>
 
@@ -572,6 +708,8 @@ html.arriving body{background:#1f3a2c}
     <button class="mode" id="modeFree" type="button"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><b>Free Play</b><span class="msub">Bird anywhere, any season, at your own pace.</span></button>
     <button class="mode soon" id="modeStory" type="button" disabled aria-disabled="true"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg></span><b>Story</b><span class="msub">Its own life list and starting gear.</span><i class="tag">Coming soon</i></button>
     <button class="mode" id="modeMulti" type="button"><span class="mic" aria-hidden="true" style="background:#d9482b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M2.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M13.5 15.2c.9-.8 1.9-1.2 3-1.2 2.3 0 4 1.7 4.5 4.5"/></svg></span><b>Multiplayer</b><span class="msub">Bird with friends in a room, and play room games.</span></button>
+    <i class="cbreak" aria-hidden="true"></i><button class="classic" id="modeClassic" type="button" onclick="byClassic(!window.BYCL)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5z"/><path d="M9 4v13M15 6.5v13"/></svg><b>Classic map</b><span>the original East Coast</span></button>
+    <script>if(window.BYCL)document.getElementById('modeClassic').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><b>Leave the Classic map</b>'</script>
   </div>
   <div class="tfree" id="titleFree" hidden>
     <div class="mode-name">Free Play</div>
@@ -630,22 +768,23 @@ html.arriving body{background:#1f3a2c}
 /* Big Year loader (version 63). Loads the bird data, the map of the region you are in, then the game, in that order.
    Other regions' maps load only when the map app shows them (BY.need). ?v= makes phones fetch the matching set after an update. */
 (function(){
-  var V='68.2',REG=['central','west','pacific','caribbean','britain'],map='east';
-  try{var s=JSON.parse(localStorage.getItem('birding-settings')||'{}');if(REG.indexOf(s.map)>=0)map=s.map}catch(e){}
-  try{var nx=(function(){try{var n=JSON.parse(sessionStorage.getItem('birding-progress-next')||'null');if(n&&Date.now()-(n.at||0)<600000)return n}catch(e){}return null})();if(nx&&REG.indexOf(nx.map)>=0)map=nx.map}catch(e){}
+  var CL=!!window.BYCL,DIR=CL?'classic/':'',V='71.0',REG=['central','west','pacific','caribbean','britain','attu'],map='east';
+  try{var s=JSON.parse(localStorage.getItem(CL?'birding-classic-settings':'birding-settings')||'{}');if(REG.indexOf(s.map)>=0)map=s.map}catch(e){}
+  try{var nx=(function(){try{var n=JSON.parse(sessionStorage.getItem(CL?'birding-classic-next':'birding-progress-next')||'null');if(n&&Date.now()-(n.at||0)<600000)return n}catch(e){}return null})();if(nx&&REG.indexOf(nx.map)>=0)map=nx.map}catch(e){}
   /* AP-7 arriving from another region (trail, ferry, floatplane, airliner or map travel): no start screen */
-  try{var pr=(function(){try{var n=JSON.parse(sessionStorage.getItem('birding-progress-next')||'null');if(n&&Date.now()-(n.at||0)<600000)return n}catch(e){}return null})()||JSON.parse(localStorage.getItem('birding-progress-v1')||'null');if(pr&&(pr.arrive||pr.fast||pr.xy)&&(pr.map||'east')===map&&Date.now()-(pr.at||0)<600000){
+  try{var pr=(function(){try{var n=JSON.parse(sessionStorage.getItem(CL?'birding-classic-next':'birding-progress-next')||'null');if(n&&Date.now()-(n.at||0)<600000)return n}catch(e){}return null})()||JSON.parse(localStorage.getItem(CL?'birding-classic-progress':'birding-progress-v1')||'null');if(pr&&(pr.arrive||pr.fast||pr.xy||pr.join)&&(pr.map||'east')===map&&Date.now()-(pr.at||0)<600000){
     var ac=document.createElement('div');ac.id='arriveCard';
     ac.style.cssText='position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#1f3a2c;color:#f4f1e6;font:600 22px/1.3 Fredoka,system-ui,sans-serif;text-align:center;transition:opacity .6s';
-    var nm={east:'the East Coast',central:'the Central',west:'the West Coast',pacific:'the Pacific Isles',caribbean:'the Caribbean Isle',britain:'the British Isle'}[map];
+    var nm={east:'the East Coast',central:'the Central',west:'the West Coast',pacific:'the Pacific Isles',caribbean:'the Caribbean Isle',britain:'the British Isle',attu:'Attu Island'}[map];
     ac.innerHTML='<div><div style="font-size:14px;letter-spacing:.14em;text-transform:uppercase;opacity:.7">Big Year</div>Arriving in '+nm+'…</div>';document.body.appendChild(ac)}}catch(e){}
   var BY=window.BY={v:V,MAPS:{},map:map,failed:false,
-    load:function(src,ok,bad){var t=document.createElement('script');t.src=src+'?v='+V;t.async=false;
+    load:function(src,ok,bad){var t=document.createElement('script');t.src=DIR+src+'?v='+V;t.async=false;
       t.onload=function(){if(ok)ok()};t.onerror=function(){if(bad)bad();else BY.fail(src)};document.body.appendChild(t)},
     need:function(k,ok,bad){if(BY.MAPS[k])return ok();BY.load('maps/'+k+'.js',function(){BY.MAPS[k]?ok():bad&&bad()},bad||function(){})},
     fail:function(src){if(BY.failed)return;BY.failed=true;var d=document.createElement('div');d.setAttribute('role','alert');
       d.style.cssText='position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;background:#1f3a2c;color:#fff;font:600 17px/1.4 Fredoka,system-ui,sans-serif;text-align:center';
       d.innerHTML='<div>Big Year could not finish loading.<br><span style="font-weight:400;font-size:15px">Check your internet connection, then reload.</span></div>';document.body.appendChild(d)}};
+  if(CL)map=BY.map='east';
   BY.load('data/conditions.js');BY.load('data/birds.js');BY.load('maps/'+map+'.js');BY.load('game.js');
 })();
 </script>
