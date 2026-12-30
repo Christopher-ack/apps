@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refinement Terminal</title>
+<meta name="description" content="An old computer screen for your desk: clock, weather, Formula 1, rare birds nearby, a countdown and numbers to sort.">
+<meta name="application-name" content="Refinement Terminal">
+<meta name="apple-mobile-web-app-title" content="Terminal">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#17234a">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=VT323&display=swap">
+<style>
+/* ---- Easy things to change are here and in SETTINGS in the script ---- */
+:root{--glow:#97e9ff;--tube:#17234a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;color-scheme:dark;background:var(--tube);color:var(--glow);font:600 16px/1.2 "Open Sans",Verdana,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{height:100%}
+.tube{position:relative;height:100%;overflow:hidden;background:var(--tube)}
+.pic{position:absolute;inset:0;background:
+  radial-gradient(ellipse 13% 24% at 22% 13%,#ffffff2b,#fff0),
+  radial-gradient(ellipse 11% 40% at 30% 18%,#ffffff17,#fff0),
+  radial-gradient(ellipse 13% 28% at 47% 13%,#ffffff2b,#fff0),
+  radial-gradient(ellipse 13% 26% at 73% 13%,#ffffff24,#fff0),
+  radial-gradient(ellipse 12% 44% at 96% 16%,#ffffff2e,#fff0),
+  radial-gradient(ellipse 10% 40% at 6% 16%,#ffffff1c,#fff0),
+  var(--tube);transition:transform .26s ease-in,opacity .25s .16s}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;outline:none;image-rendering:pixelated}
+.tube::before,.tube::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1}
+.tube::before{background:repeating-linear-gradient(#0000 0 3px,#00000038 3px 5px)}
+.tube::after{border-radius:inherit;background:linear-gradient(155deg,#ffffff0d,#fff0 34%);box-shadow:inset 0 0 70px #0005}
+.tube:has(canvas:focus-visible)::after{box-shadow:inset 0 0 0 3px var(--glow)}
+#dock{position:absolute;inset:auto 0 0;padding:12px 3% 20px;color:var(--glow);font:600 16px/1.2 "Open Sans",Verdana,sans-serif;pointer-events:none}
+button{cursor:pointer}
+#dock button{pointer-events:auto;color:inherit;border-radius:3px;box-shadow:none;transform:none;font:inherit;background:none}
+#dock button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#corner{position:absolute;right:max(3% - 10px,3px);top:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--glow);opacity:.6;display:grid;place-items:center}
+#corner:hover{opacity:1}
+#corner:focus-visible{outline:2px solid #fff}
+#corner[aria-expanded=true]{opacity:1}
+#corner .bars{width:28px;shape-rendering:crispEdges}
+#corner .tip{fill:currentColor;stroke:none;transform-origin:12px 12px}
+#corner[aria-expanded=true] .tip{transform:scaleY(-1)}
+#corner .on{display:none}
+.off #corner .on{display:block}.off #corner .bars{display:none}
+#menu{position:absolute;right:max(3%,12px);background:var(--tube);border:3px solid var(--glow);box-shadow:0 0 8px color-mix(in srgb,var(--glow) 45%,#0000);display:grid}
+#menu[hidden],.away .file-only,#tube:not(.count) .count-only,#tube:not(.f1) .f1-only,#tube:not(.weather) .weather-only,#tube:not(.birds) .birds-only{display:none!important}
+.away #dock,.setup canvas,.account canvas,.hello canvas,.credits canvas,.nobirds canvas,.birds:not(.radar) canvas,.results:not(.podium) canvas,.saver #corner,.editing canvas,.city canvas,.season canvas{visibility:hidden}
+.noscan::before{display:none}
+.page{display:none;position:absolute;inset:0;overflow-y:auto;padding:clamp(18px,4.5vw,52px);font:400 clamp(23px,3.3vw,36px)/1.25 VT323,"Courier New",monospace;color:var(--glow);text-shadow:0 0 6px color-mix(in srgb,var(--glow) 55%,#0000)}
+#tube.setup #setup,#tube.editing #edit,#tube.city #city,#tube.account #account,#tube.hello #hello,#tube.credits #credits,#tube.season #season,#tube.birds:not(.radar) #birds,#tube.results:not(.podium) #results{display:block}
+#tube:is(.city,.account,.hello,.credits) :is(#setup,#birds,#results,#season){display:none!important}#tube:is(.city,.account,.hello,.credits) :is(#nav,#steps,#years,#zoom,#hereBtn){display:none!important}
+#tube .page [hidden]{display:none!important}#tube .page.wrap p{max-width:34em}.form #accName,.form #accPass{text-transform:none}
+#hereBtn{display:none;position:absolute;height:44px;padding:0 12px;border:2px solid var(--glow);background:var(--tube);color:var(--glow);font:700 13px "Open Sans",Verdana,sans-serif}.birds.radar:not(.booting) #hereBtn{display:block}#hereBtn:focus-visible{outline:2px solid #fff}
+.new{display:inline-block;font-style:normal;margin-right:.45em;padding:0 .3em;background:var(--glow);color:var(--tube);text-shadow:none;font-weight:400}
+.nobirds #nav{display:none!important}
+.list .race{display:grid;grid-template-columns:1.6em 3.6em minmax(0,1fr) auto;gap:.5em;max-width:34em}
+.list .race b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .race span{white-space:nowrap}
+#tube .list .race{min-height:36px;align-items:center;cursor:pointer}
+.list .race:focus-visible{outline:2px solid #fff}
+@media(hover:hover){.list .race:hover{background:var(--glow);color:var(--tube);opacity:1;text-shadow:none}}
+#nav{display:none;position:absolute;right:calc(max(3% - 10px,3px) + 50px);gap:2px}
+.f1 #nav,.birds #nav,.results:not(.gate) #nav,.f1:not(.season) #steps,.podium #steps{display:flex}
+@media(min-width:520px) and (max-height:820px){#tube #setup{padding-block:20px}#tube #setup p:empty{min-height:0;height:.35em}} /* keep EXIT in view on an iPad on its side */
+#zoom{display:none;position:absolute}.birds.radar #zoom{display:grid;background:var(--tube);border:2px solid var(--glow)}#tube.booting #zoom,#tube.setup #zoom{display:none}#zoom button{opacity:1}
+#navMap{display:none!important}.birds #navMap{display:grid!important}
+#years{display:none;position:absolute;left:max(4% - 8px,8px);align-items:center}.results:not(.gate):not(.podium) #years{display:flex}
+#tube #yearPick{font-size:19px}
+#tube .yrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.1em,1fr));max-width:34em;margin-bottom:.5em}#tube .yrs button{width:auto;justify-content:center;margin:0}#tube .yrs [aria-current=true]{background:var(--glow);color:var(--tube);text-shadow:none}
+#steps{display:none;position:absolute;bottom:5px;right:max(8px,4% - 8px);align-items:center}
+.steady{visibility:hidden}
+#tube .list{top:58px;padding-top:4px}.booting #nav,.booting #steps,.booting #years{visibility:hidden}
+.nav button{width:44px;height:44px;padding:0;border:0;background:none;color:var(--glow);display:grid;place-items:center;opacity:.75}
+.nav button:hover{opacity:1}.nav button:disabled{opacity:.25;cursor:default}
+.nav button:focus-visible{outline:2px solid #fff}
+.nav svg{width:28px;shape-rendering:crispEdges;fill:none;stroke:currentColor;stroke-width:2.4}.nav .tip{fill:currentColor;stroke:none}
+.nav .word{width:auto;padding:0 8px;font:700 15px "Open Sans",Verdana,sans-serif;text-decoration:underline;text-underline-offset:4px}
+
+@media(max-width:519px){.list .race{grid-template-columns:auto minmax(0,1fr) auto;font-size:.86em}.list .race span:first-child{display:none}}
+.list .gone{opacity:.45}
+.list .next{background:var(--glow);color:var(--tube);text-shadow:none;margin-inline:-.3em;padding-inline:.3em}
+#tube .page p{margin:0;min-height:1.25em;animation:line .01s both;animation-delay:calc(var(--n)*55ms)}
+@keyframes line{from{opacity:0}}
+#tube .page button{display:flex;gap:.5em;width:100%;max-width:34em;min-height:44px;align-items:center;padding:0 .4em;margin-left:-.4em;border:0;background:none;color:inherit;font:inherit;text-shadow:inherit;text-align:left;white-space:nowrap;animation:line .01s both;animation-delay:calc(var(--n)*55ms)}
+#tube .page button u{flex:1;overflow:hidden;text-decoration:none;opacity:.55;direction:rtl}
+#tube .page button:focus-visible{background:var(--glow);color:var(--tube);text-shadow:none;outline:0}
+@media(hover:hover){#tube .page button:hover{background:var(--glow);color:var(--tube);text-shadow:none}}
+#tube .page .cur{display:inline-block;width:.45em;height:.85em;margin-left:.1em;vertical-align:-.1em;background:var(--glow);animation:blink 1s steps(1) infinite}
+#tube.booting .page:not(#boot){display:none!important}#tube.booting #boot{display:block}
+.booting canvas,.booting #dock,.booting #corner{visibility:hidden}
+#tube .list .race.bird{grid-template-columns:minmax(0,1fr) auto;gap:0 .6em;padding-block:5px;cursor:default}
+.list .bird small{grid-column:1/-1;font-size:.72em;opacity:.7;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1em 2.5em;max-width:44em}
+.dash canvas{cursor:pointer}
+.form label{display:flex;align-items:center;gap:.5em;max-width:34em;min-height:52px}
+.form input{flex:1;min-width:0;height:44px;padding:0 .2em;border:0;border-bottom:3px solid var(--glow);border-radius:0;background:none;color:inherit;font:inherit;text-shadow:inherit;text-transform:uppercase;outline:0;color-scheme:dark;-webkit-appearance:none;appearance:none}
+.form input:focus{background:color-mix(in srgb,var(--glow) 20%,var(--tube))}
+@keyframes blink{50%{opacity:0}}
+.clock canvas{cursor:default}
+#menu button{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 20px 0 14px;border:0;background:none;color:var(--glow);font:700 19px/1.2 "Open Sans",Verdana,sans-serif;text-align:left;white-space:nowrap}
+#menu{max-height:calc(100% - 76px);overflow-y:auto}
+#menu div{display:grid}
+#menu #menuApps{grid-template-columns:1fr 1fr;border-top:5px solid color-mix(in srgb,var(--tube) 30%,#000)}
+#menu #menuApps button{min-height:46px;gap:9px;padding:0 12px 0 14px;font-size:16px}
+#menu #menuApps svg{width:22px;fill:currentColor;stroke:none;shape-rendering:crispEdges}
+#menu #menuApps [aria-current=true]::after{width:7px;height:7px}
+#menu [class$=only]{border-top:5px solid color-mix(in srgb,var(--tube) 30%,#000)} /* one dark line above the current app's own actions */
+#menu [aria-current=true]::after{content:"";width:9px;height:9px;margin-left:auto;background:currentColor} /* the app you are in */
+#menu button:hover,#menu button:focus-visible,#menu .sure{background:var(--glow);color:var(--tube);outline:0}
+#corner svg,#menu svg{flex:none;width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.off{background:#04060b}
+.off .pic{transform:scale(1,.004);opacity:0}
+#boxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2.6vw,40px)}
+#dock #boxes button{padding:0;border:0}
+#live,#name{margin:0;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<main>
+  <div class="tube" id="tube"><div class="pic" id="pic">
+    <canvas id="grid" tabindex="0" role="img" aria-label="Grid of numbers. Arrow keys move the magnified number, Enter selects the 3 by 3 group around it, and keys 1 to 4 send the group to a box."></canvas>
+    <div id="dock"><div id="boxes"></div></div>
+    <div id="boot" class="page" aria-hidden="true"></div>
+    <div id="city" class="page form over" role="region" aria-label="Location"></div>
+    <div id="account" class="page form over" role="region" aria-label="Account"></div>
+    <div id="hello" class="page wrap over" role="region" aria-label="Bring in what is on this device"></div>
+    <div id="credits" class="page wrap over" role="region" aria-label="Credits"></div>
+    <div id="results" class="page list" role="region" aria-label="F1 Results"></div>
+    <div id="birds" class="page list" role="region" aria-label="Birds"></div>
+    <input id="lifeFile" type="file" accept=".csv,text/csv" hidden>
+    <div id="season" class="page list" role="region" aria-label="Formula 1 season"></div>
+    <div id="edit" class="page form" role="region" aria-label="Edit countdown"></div>
+    <div id="setup" class="page" role="region" aria-label="Settings"></div>
+    <h1 id="name"></h1>
+    <div id="years" class="nav" role="group" aria-label="Season">
+      <button id="yearPrev" aria-label="Earlier season"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h20v20H2z"/><path class="tip" transform="rotate(90 12 12)" d="M6 8h12v2h-2v2h-2v2h-2v2h0v-2h-2v-2H8v-2H6z"/></svg></button>
+      <button id="yearPick" class="word" aria-label="Choose a season">2026</button>
+      <button id="yearNext" aria-label="Later season"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h20v20H2z"/><path class="tip" transform="rotate(-90 12 12)" d="M6 8h12v2h-2v2h-2v2h-2v2h0v-2h-2v-2H8v-2H6z"/></svg></button>
+    </div>
+    <div id="nav" class="nav"><button id="navMap" class="word">MAP</button><button id="navView" class="word">SEASON</button></div>
+    <div id="zoom" class="nav" role="group" aria-label="Map"><button id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button><button id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button><button id="zoomMe" aria-label="Go to where I am"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7zM12 1v6M12 17v6M1 12h6M17 12h6"/></svg></button></div>
+    <button id="hereBtn">WHERE I AM NOW</button>
+    <div id="steps" class="nav" role="group" aria-label="Race weekends">
+      <button id="navPrev" aria-label="Previous race"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h20v20H2z"/><path class="tip" transform="rotate(90 12 12)" d="M6 8h12v2h-2v2h-2v2h-2v2h0v-2h-2v-2H8v-2H6z"/></svg></button>
+      <button id="navNow" class="word steady">CURRENT</button>
+      <button id="navNext" aria-label="Following race"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h20v20H2z"/><path class="tip" transform="rotate(-90 12 12)" d="M6 8h12v2h-2v2h-2v2h-2v2h0v-2h-2v-2H8v-2H6z"/></svg></button>
+    </div>
+    <div id="live" aria-live="polite"></div>
+  </div>
+    <button id="corner" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h20v20H2z"/><path class="tip" d="M6 8h12v2h-2v2h-2v2h-2v2h0v-2h-2v-2H8v-2H6z"/></svg>
+      <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7 6.2a8 8 0 1 0 10 0"/></svg>
+    </button>
+    <div id="menu" hidden>
+      <div role="group" aria-label="Screen">
+        <button id="shut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7 6.2a8 8 0 1 0 10 0"/></svg>Shut Down</button>
+        <button id="goSetup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4.5h19v15h-19zM6 9l3 3-3 3M12 15h5"/></svg>Settings</button>
+      </div>
+      <div role="group" aria-label="Apps" id="menuApps"></div>
+      <div role="group" aria-label="Birds actions" class="birds-only">
+        <button id="lifeBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 16v5h16v-5"/></svg>Import Life List</button>
+      </div>
+      <div role="group" aria-label="Weather actions" class="weather-only">
+        <button id="cityBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z"/></svg>Change Location</button>
+      </div>
+      <div role="group" aria-label="Countdown actions" class="count-only">
+        <button id="editCount"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19z"/></svg>Edit Date</button>
+      </div>
+      <div role="group" aria-label="File actions" class="file-only">
+        <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4 3.5v4.6h4.6"/></svg><span id="resetText">Reset File</span></button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../shared/config.js"></script>
+<script src="../shared/vendor/supabase.js"></script>
+<script src="../shared/account.js"></script>
+<script src="../shared/analytics.js" defer></script>
+<script>
+{
+const DEMO=window.TERMINAL_DEMO||null; // set only in the prototype, which can't reach other sites
+const SETTINGS={
+  title:'Refinement Terminal', // shown in the bar at the top
+  cell:64,        // space per number, px (shrinks a little on phones)
+  digit:.45,      // resting digit size, as a share of the cell
+  main:2.5,       // size of the number under the cursor
+  held:2.3,       // size of the numbers you have drawn over, also as they fall
+  fall:1.1,       // seconds the nine take to drop into a box
+  open:.38,       // seconds a box takes to open, and to close
+  near:.6,        // extra size for its closest neighbours
+  reach:1.35,     // how far the swelling spreads, in cells
+  push:.24,       // how far neighbours move aside, in cells
+  speed:14,       // how quickly sizes respond
+  curve:.045,     // bulge of the glass
+  drift:1.2,      // idle movement, px
+  stray:9,        // how far the few restless numbers wander, px
+  refill:true,    // true: new numbers fill the gap; false: it stays empty
+  line:3.5,       // thickness of the double lines, px
+  gap:10,         // distance between the two lines in a pair, px
+  bow:.011,       // how much the lines curve, as a share of the width
+  goal:99,        // numbers that make a box 100% full (11 groups of nine)
+  pixel:2         // chunkiness of the picture, px
+};
+let glow='#97e9ff',tube='#17234a';
+const COLORS={BLUE:['#97e9ff','#17234a'],GREEN:['#6dff9e','#06240f'],AMBER:['#ffbe4a','#271503'],WHITE:['#eef3f8','#1b1e24']};
+// everything on the settings page; the first value is the default
+const OPTIONS=[
+  {key:'COLOR',name:'SCREEN COLOR',values:['BLUE','GREEN','AMBER','WHITE']},
+  {key:'SCAN',name:'SCAN LINES',values:['ON','OFF']},
+  {key:'CLOCK',name:'CLOCK FORMAT',values:['AUTO','12 HOUR','24 HOUR']},
+  {key:'TEMP',name:'TEMPERATURE',values:['FAHRENHEIT','CELSIUS']},
+  {key:'F1LOCAL',name:'F1 LOCAL TIME',values:['ON','OFF']},
+  {key:'BIRDAREA',name:'BIRD ALERTS',values:['10 MILES','20 MILES','30 MILES','OFF','5 MILES']}, // eBird looks no further than about 31 miles
+  {key:'BIRDTIME',name:'SEEN WITHIN',values:['3 DAYS','7 DAYS','1 DAY']},
+  {key:'SAVER',name:'SCREEN SAVER',values:['MIX','CIRCUITS','STARS','BIRDS']},
+  {key:'AUTOSAVE',name:'SAVER STARTS',values:['OFF','5 MINUTES','15 MINUTES','30 MINUTES']}, // off: only when picked from the menu
+  {key:'AWAKE',name:'KEEP SCREEN ON',values:['ON','OFF']},
+  {key:'STARTUP',name:'STARTUP TEXT',values:['ON','OFF']}
+];
+const set=Object.fromEntries(OPTIONS.map(o=>[o.key,o.values[0]]));
+const $=i=>document.getElementById(i),S=SETTINGS,cv=$('grid'),cx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const rnd=()=>Math.floor(Math.random()*10);
+let W=0,H=0,cell=64,cols=0,rows=0,cells=[],hot=null,ptr=null,demo=false,on=true,clock=false,setup=false,count=false,editing=false,event=null,booting=0,cur='file',sub='',lastApp='dash',backTo='dash',swallow=false,shownTime='',last=0,top=0,bottom=0,bins=[],over=-1,boxH=37,headH=36,barH=28,level=[0,0,0,0],lid=[0,0,0,0],until=[-9,-9,-9,-9],goal=[0,0,0,0],flash=[-9,-9,-9,-9];
+let picks=new Set(),drawing=false,moved=false,boxes=[[],[],[],[]],undo=[],fly=[],now=0,down=null;
+const digits=new Map(); // keeps each number in place when the window is resized
+
+function layout(){
+  const w=cv.clientWidth,h=cv.clientHeight;
+  if(!w||!h)return;
+  W=w;H=h;
+  const dpr=1/(W<520?S.pixel/1.6:S.pixel); // finer on phones, so small text stays readable
+  cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  cell=W<520?S.cell*.84:S.cell;
+  // box sizes follow their width: label on top, bar about three quarters as tall
+  boxH=Math.round(Math.min(62,Math.max(44,$('box1').offsetWidth*.24),Math.max(32,H*.085)));barH=Math.round(boxH*.76);
+  for(const e of $('boxes').children)e.style.height=boxH+5+barH+'px';
+  const foot=$('dock').offsetHeight,mx=4,bow=W*S.bow+3;
+  headH=W<520||H<520?38:52;top=headH+(W<520||H<520?32:40);
+  const cy=12+headH/2-22-bend(W*.96);$('corner').style.top=cy+'px';$('menu').style.top=cy+48+'px';$('nav').style.top=$('years').style.top=cy+'px';for(const k of ['season','results','birds'])$(k).style.top=cy+50+'px';
+  bottom=H-foot-S.line;
+  const y0=top+S.gap+bow+8,y1=bottom-S.gap-bow-6;
+  cols=Math.max(3,Math.floor((W-mx*2)/cell));
+  rows=Math.max(3,Math.floor((y1-y0)/cell));
+  const gx=(W-mx*2)/cols,gy=(y1-y0)/rows;
+  cells=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const k=r+','+c;if(!digits.has(k))digits.set(k,rnd());
+    const x=mx+gx*(c+.5),y=y0+gy*(r+.5),nx=x/W*2-1,ny=y/H*2-1;
+    cells.push({r,c,k,s:1,a:1,wait:0,ox:0,oy:0,p:Math.random()*6.28,m:Math.random()<.18?S.stray/S.drift:1,
+      x:W/2*(1+nx*(1-S.curve*ny*ny)),y:H/2*(1+ny*(1-S.curve*nx*nx))});
+  }
+  bins=[...$('boxes').children].map(e=>{
+    const x=e.offsetLeft,w=e.offsetWidth;e.style.transform=`translateY(${bend(x+w/2)}px)`;
+    return{x,y:$('dock').offsetTop+e.offsetTop,w};
+  });
+  hot=null;if([...picks].some(k=>{const [r,c]=k.split(',');return r>=rows||c>=cols}))clearSel();
+  if(ptr&&(ptr.x>W||ptr.y>H))ptr=null;
+}
+
+function nearest(p){let best=1e9,h=null;for(const q of cells){const d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<best){best=d;h=q}}return h}
+const inSel=q=>picks.has(q.k);
+
+function draw(t,dt){
+  if(setup||editing||booting||sub){now=t;return}
+  if(count){countDraw(t);return}
+  if(cur==='f1'){raceDraw(t);return}
+  if(cur==='weather'){weatherDraw(t);return}
+  if(cur==='dash'){dashDraw(t);return}
+  if(cur==='saver'){saverDraw(t,dt);return}
+  if(cur==='birds'&&birdMap){(mapDown?radarDraw:streetDraw)(t);return}
+  if(cur==='results'&&resView==='race'){resultDraw(t);return}
+  if(clock){clockDraw(t);return}
+  if(cur!=='file'){now=t;return}
+  let p=ptr;
+  if(demo)p=still.matches?{x:W*.5,y:H*.45}:{x:W*(.5+.3*Math.sin(t*.45)),y:H*(.45+.24*Math.sin(t*.73))};
+  hot=p?nearest(p):null;now=t;
+  const ease=still.matches?1:1-Math.exp(-S.speed*dt),wob=still.matches?0:S.drift;
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle=glow;cx.textAlign='center';cx.textBaseline='middle';
+  rails();
+  cx.font='700 '+cell*S.digit+'px "Open Sans",Verdana,sans-serif';
+  const big=[];
+  for(const q of cells){
+    let s=1,ox=0,oy=0;
+    if(p){
+      const dx=(q.x-p.x)/cell,dy=(q.y-p.y)/cell,f=Math.exp(-(dx*dx+dy*dy)/(S.reach**2));
+      if(q===hot)s=S.main;
+      else{s=1+S.near*f;const d=Math.hypot(q.x-hot.x,q.y-hot.y)||1;ox=(q.x-hot.x)/d*f*S.push*cell;oy=(q.y-hot.y)/d*f*S.push*cell}
+    }
+    const mine=inSel(q);if(mine){s=S.held;ox=oy=0}
+    if(t<q.wait)s=0;
+    q.a+=((mine?0:q.m)-q.a)*ease;
+    q.s+=(s-q.s)*ease;q.ox+=(ox-q.ox)*ease;q.oy+=(oy-q.oy)*ease;
+    if(q.s>1.12)big.push(q);else glyph(q,t,wob);
+  }
+  big.sort((a,b)=>a.s-b.s);
+  cx.shadowColor=glow;
+  for(const q of big){cx.shadowBlur=inSel(q)?1.5:q.s*2.5;glyph(q,t,wob)}
+  cx.shadowBlur=0;
+  fly=fly.filter(f=>t<f.t+S.fall);
+  lids(t,dt);
+  cx.font=thin();cx.fillStyle=glow;
+  for(const f of fly){ // the nine bunch up, overlap and drop behind the edge of the box
+    const u=Math.max(0,(t-f.t)/S.fall),g=Math.min(1,u*2.2),near=g*g*(3-2*g),e=u*u*(3-2*u),k=(1-.5*near)*(1-u**3),b=bins[f.i];
+    const x=f.cx+(f.X-f.cx)*e+f.dx*k+f.jx*near*(1-u),y=f.cy+(f.Y-f.cy)*u**2.4+f.dy*k+f.jy*near*(1-u);
+    cx.save();
+    if(b){cx.beginPath();cx.rect(0,0,W,b.y+bend(b.x+b.w/2));cx.clip()} // gone once past the rim
+    cx.translate(x,y);cx.scale(S.held,S.held);cx.fillText(f.v,0,0);cx.restore();
+  }
+  cx.globalAlpha=1;
+  binsDraw(t,dt);
+}
+const thin=()=>'400 '+cell*S.digit+'px "Open Sans",Verdana,sans-serif';
+const bend=x=>-(W*S.bow+3)*(2*x/W-1)**2; // how far the glass lifts things at this x
+// text set letter by letter along the curve; dir -1 follows the top lines, 1 the bottom ones
+function arc(str,left,y,dir,how='fillText'){
+  cx.textAlign='center';
+  for(let i=0;i<str.length;i++){
+    const x=left+(cx.measureText(str.slice(0,i)).width+cx.measureText(str.slice(0,i+1)).width)/2;
+    cx.save();cx.translate(x,y+dir*bend(x));
+    cx.rotate(Math.atan(-dir*(W*S.bow+3)*4*(2*x/W-1)/W));
+    cx[how](str[i],0,0);cx.restore();
+  }
+}
+function quad(x,y,w,h){
+  cx.beginPath();cx.moveTo(x,y+bend(x));cx.lineTo(x+w,y+bend(x+w));cx.lineTo(x+w,y+h+bend(x+w));cx.lineTo(x,y+h+bend(x));cx.closePath();
+}
+function lids(t,dt){ // the open top of a box and its two flaps
+  bins.forEach((b,i)=>{
+    const want=t<until[i]?1:0; // opens only once a box has been clicked
+    lid[i]=still.matches?want:want?Math.min(1,lid[i]+dt/S.open):Math.max(0,lid[i]-dt/S.open);
+    const o=lid[i]*lid[i]*(3-2*lid[i]);if(!o)return;
+    const d=Math.max(9,b.w*.095)*Math.min(1,o*2.5),L=b.w*.5,a=o*Math.PI*.75;
+    cx.lineWidth=3;cx.strokeStyle=glow;cx.fillStyle=tube;cx.lineJoin='round';
+    quad(b.x,b.y-d,b.w,d+4);cx.fill();cx.stroke();
+    for(const [x,side] of [[b.x,1],[b.x+b.w,-1]]){ // each swings from lying shut to leaning outwards
+      const y=b.y+bend(x),tx=x+side*L*Math.cos(a),ty=y-L*Math.sin(a);
+      cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y-d);cx.lineTo(tx,ty-d*1.1);cx.lineTo(tx,ty);cx.closePath();
+      cx.fill();cx.stroke();
+    }
+  });
+}
+function binsDraw(t,dt){
+  const ready=picks.size===9,fs=barH*.76;
+  cx.textAlign='center';
+  bins.forEach((b,i)=>{
+    level[i]+=(goal[i]-level[i])*(still.matches?1:1-Math.exp(-6*dt));
+    if(Math.abs(goal[i]-level[i])<.002)level[i]=goal[i];
+    const y2=b.y+boxH+5,h2=barH,hit=Math.max(0,1-(t-flash[i])/.45);
+    const tint=Math.min(.7,hit*.6+(ready?.18:0)+(over===i?.16:0));
+    cx.lineWidth=3;cx.strokeStyle=glow;cx.shadowColor=glow;
+    for(const [y,h] of [[b.y,boxH],[y2,h2]]){
+      quad(b.x,y,b.w,h);cx.fillStyle=tube;cx.fill();
+      if(h===boxH&&tint){cx.globalAlpha=tint;cx.fillStyle=glow;cx.fill();cx.globalAlpha=1}
+      cx.shadowBlur=2;cx.stroke();cx.shadowBlur=0;
+    }
+    cx.fillStyle=glow;cx.font='600 '+boxH*.66+'px "Open Sans",Verdana,sans-serif';
+    const name='0'+(i+1);arc(name,b.x+b.w/2-cx.measureText(name).width/2,b.y+boxH/2+boxH*.05,1);
+    // percentage: light on dark, and dark where the bar has reached it
+    const text=Math.round(level[i]*100)+'%',tx=b.x+7,ty=y2+h2/2+h2*.07;
+    cx.font='700 '+fs+'px "Open Sans",Verdana,sans-serif';
+    arc(text,tx,ty,1);
+    if(level[i]>0){
+      cx.save();quad(b.x,y2,b.w*level[i],h2);cx.fill();cx.clip();
+      cx.fillStyle=tube;arc(text,tx,ty,1);cx.restore();
+    }
+  });
+  if(bins[0]){ // single line under the boxes
+    const y=bins[0].y+boxH+barH+13,b=W*S.bow+3;
+    cx.lineWidth=S.line;cx.shadowBlur=3;cx.beginPath();cx.moveTo(-4,y-b);cx.quadraticCurveTo(W/2,y+b,W+4,y-b);cx.stroke();cx.shadowBlur=0;
+  }
+}
+function strip(x,y,w,h){ // a long bar that follows the curve of the top lines
+  cx.beginPath();
+  for(let i=0;i<=24;i++)cx.lineTo(x+w*i/24,y-bend(x+w*i/24));
+  for(let i=24;i>=0;i--)cx.lineTo(x+w*i/24,y+h-bend(x+w*i/24));
+  cx.closePath();
+}
+function head(){ // title, and overall progress: the average of the four boxes
+  const x=W*.03,y=12,w=W-x*2-46,all=level.reduce((a,b)=>a+b,0)/level.length,pc=Math.round(all*100)+'% Complete';
+  const face=n=>'700 '+n+'px "Open Sans",Verdana,sans-serif';
+  cx.lineWidth=3;cx.strokeStyle=glow;cx.shadowColor=glow;
+  strip(x,y,w,headH);cx.fillStyle=tube;cx.fill();cx.shadowBlur=2;cx.stroke();cx.shadowBlur=0;
+  let fs=headH*.76;cx.font=face(fs);
+  fs*=Math.min(1,(w-40)/(cx.measureText(S.title).width+cx.measureText('100% Complete').width));
+  cx.font=face(fs);
+  const mid=y+headH/2+fs*.06,wb=cx.measureText(pc).width,px=x+w-11-wb;
+  cx.fillStyle=glow;arc(S.title,x+12,mid,-1);
+  // the percentage is outlined: bright edge, dark inside
+  cx.lineJoin='round';cx.lineWidth=Math.max(2.6,fs*.13);
+  arc(pc,px,mid,-1,'strokeText');cx.fillStyle=tube;arc(pc,px,mid,-1);
+  cx.fillStyle=glow;cx.textAlign='center';
+}
+// whole days from today to a yyyy-mm-dd date, by the calendar rather than the hour
+function daysTo(date){
+  const [y,m,d]=date.split('-').map(Number),n=new Date();
+  return Math.round((Date.UTC(y,m-1,d)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+}
+function countDraw(t){
+  const n=daysTo(event.date),[y,m,d]=event.date.split('-').map(Number);
+  bigDraw(t,event.name,n?String(Math.abs(n)):'TODAY',n?(Math.abs(n)===1?'DAY':'DAYS')+(n<0?' AGO':''):'',
+    [new Date(y,m-1,d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',year:'numeric'})]);
+}
+const bold=k=>'700 '+k+'px "Open Sans",Verdana,sans-serif';
+function announce(t){if(t!==shownTime){shownTime=t;cv.setAttribute('aria-label',t)}}
+function bigDraw(t,title,big,unit,notes){ // a name, something huge, its unit, and small lines under it
+  now=t;cx.clearRect(0,0,W,H);
+  const max=W*.88,name=title.toUpperCase();
+  // the name wraps, and shrinks if it still needs more than two lines
+  let ns=Math.max(20,Math.min(W*.085,H*.1,68)),lines;
+  for(;;ns*=.92){
+    cx.font=bold(ns);lines=[''];
+    for(const w of name.split(/\s+/)){
+      const l=lines.at(-1),j=l?l+' '+w:w;
+      if(l&&cx.measureText(j).width>max)lines.push(w);else lines[lines.length-1]=j;
+    }
+    if(ns<13||(lines.length<3&&lines.every(l=>cx.measureText(l).width<=max)))break;
+  }
+  const small=notes.map(n=>n.toUpperCase()),us=unit?Math.max(20,ns*.85):0,y0=58,y1=H-30;
+  let ds=Math.max(15,ns*.5);cx.font=bold(ds);
+  ds*=Math.min(1,max/Math.max(...small.map(n=>cx.measureText(n).width)));
+  const rest=lines.length*ns*1.15+us*1.5+ds*(.4+1.5*small.length);
+  cx.font=bold(100);
+  const fs=Math.min(max/cx.measureText(big).width*100,(y1-y0-rest-20)/.76,H*.62);
+  let at=y0+(y1-y0-rest-fs*.76)/2;
+  cx.fillStyle=glow;cx.shadowColor=glow;cx.textAlign='center';cx.textBaseline='alphabetic';
+  cx.shadowBlur=3;cx.font=bold(ns);
+  for(const l of lines){cx.fillText(l,W/2,at+ns*.85);at+=ns*1.15}
+  at+=fs*.76;cx.shadowBlur=5;cx.font=bold(fs);cx.fillText(big,W/2,at);cx.shadowBlur=3;
+  if(unit){at+=us*1.5;cx.font=bold(us);cx.fillText(unit,W/2,at-us*.2)}
+  cx.shadowBlur=0;cx.globalAlpha=.8;cx.font=bold(ds);at+=ds*.1;
+  for(const n of small){at+=ds*1.5;cx.fillText(n,W/2,at)}
+  cx.globalAlpha=1;cx.textBaseline='middle';
+  announce(`${title}: ${big} ${unit}. ${notes.join('. ')}`);
+}
+
+/* ---- online data. Both services are free and need no key.
+   Where a page may not reach other sites (inside Claude), the calls fail and the saved or sample data below is shown. ---- */
+async function getJSON(url){
+  const c=new AbortController(),stop=setTimeout(()=>c.abort(),12000);
+  try{const a=await fetch(url,{signal:c.signal});if(!a.ok)throw Error('HTTP '+a.status);return await a.json()}
+  finally{clearTimeout(stop)}
+}
+const tried={};
+// run a refresh when its data is older than maxAge, but wait five minutes after a failed try
+function refresh(key,at,maxAge,job){
+  const n=Date.now();if(n-at<maxAge||n-(tried[key]||0)<3e5)return;
+  tried[key]=n;job().catch(()=>{});
+}
+const clockOf=(d,timeZone)=>d.toLocaleTimeString([],{timeZone,hour:'numeric',minute:'2-digit',...(set.CLOCK==='12 HOUR'?{hourCycle:'h12'}:set.CLOCK==='24 HOUR'?{hourCycle:'h23'}:{})});
+
+/* ---- Formula 1: api.jolpi.ca. The published 2027 schedule stands in until the service carries it. ---- */
+const TRACKS=[ // outlines from github.com/bacinger/f1-circuits, Copyright (c) 2019-2025 Tomislav Bacinger, MIT License, turned to match the official track maps: name, metres, lat, long, time zone, shape
+  ["Bahrain International Circuit",5412,26.032,50.514,"Asia/Bahrain","237,320 97,321 5,321 1,319 0,316 1,312 3,309 22,289 23,284 23,278 11,246 10,238 10,230 44,13 46,5 50,1 55,0 60,1 66,3 72,7 77,13 83,20 103,45 125,65 131,70 138,74 159,83 164,86 168,91 170,95 172,103 168,127 169,133 170,140 173,145 180,152 242,198 247,202 248,209 245,213 238,215 228,215 159,206 116,201 107,200 99,201 93,203 88,207 71,227 70,230 71,233 74,235 128,240 163,241 227,242 294,242 355,242 365,241 371,237 374,230 375,222 374,213 372,202 366,191 359,181 349,172 339,167 312,158 300,152 293,147 286,139 281,131 277,119 276,105 278,95 284,82 300,48 304,41 310,35 315,32 321,28 327,28 333,30 338,36 345,44 497,294 500,299 500,306 497,310 473,322 464,323 446,324 346,324 237,320"],
+  ["Jeddah Corniche Circuit",6175,21.639,39.103,"Asia/Riyadh","386,57 315,103 314,105 315,106 318,112 318,113 318,115 317,117 315,118 308,118 293,117 291,117 287,118 277,123 243,137 236,140 234,141 233,148 232,152 231,154 227,159 222,162 216,163 212,164 209,163 201,160 197,160 193,160 188,162 179,166 175,170 174,172 173,177 172,179 170,181 166,183 148,188 144,188 138,185 135,183 131,176 129,174 124,173 116,173 109,174 99,173 93,173 83,173 77,175 70,177 42,185 6,196 4,197 2,200 0,203 0,208 2,212 4,214 6,216 11,218 18,217 23,216 27,214 36,205 41,200 47,195 52,193 58,191 63,190 70,189 76,189 82,190 89,192 96,193 103,193 108,191 111,191 114,191 117,192 119,195 123,201 128,205 132,206 135,206 141,205 148,204 152,203 157,201 163,199 169,195 180,186 189,180 196,176 203,173 210,171 215,171 224,168 226,167 231,166 237,161 242,158 246,153 253,146 258,142 264,138 272,133 279,130 287,128 294,126 301,125 311,124 314,125 317,125 319,124 322,123 324,120 325,117 328,112 331,108 334,105 349,98 352,97 357,97 364,99 387,104 394,105 402,105 408,105 412,104 423,100 433,95 439,92 445,88 452,84 459,78 468,71 472,65 477,59 483,51 488,40 492,31 499,11 500,6 498,3 496,1 493,0 489,1 471,10 433,29 418,37 406,44 386,57"],
+  ["Albert Park Circuit",5278,-37.846,144.97,"Australia/Melbourne","277,247 245,247 197,247 194,247 192,246 191,245 191,244 190,241 189,238 186,234 183,230 180,227 174,222 170,221 166,220 162,219 153,219 144,220 130,220 112,220 105,220 84,218 74,216 61,214 36,207 30,205 25,203 23,201 23,199 24,196 29,189 38,174 39,172 39,170 39,169 37,166 35,163 10,140 1,132 0,131 0,125 1,121 5,90 7,84 17,58 22,48 24,38 26,30 28,28 29,26 32,25 37,25 41,25 47,24 53,21 60,16 65,11 70,7 77,4 83,2 91,0 97,0 105,1 113,3 120,7 125,9 129,12 157,31 160,34 163,38 166,43 168,48 169,53 169,58 170,64 172,68 173,72 176,76 197,107 200,110 204,114 207,117 214,123 220,127 227,132 234,135 241,138 247,140 257,142 263,143 273,143 304,141 309,140 313,139 315,138 320,136 323,133 327,128 331,125 334,121 337,118 340,116 344,115 347,114 353,113 387,110 399,109 406,110 412,110 418,111 428,115 438,120 470,137 491,149 496,152 499,154 500,155 499,157 497,161 488,184 478,208 477,209 476,212 473,214 469,216 465,217 462,217 458,216 430,208 414,204 412,204 410,204 409,205 408,206 407,208 409,230 409,233 408,236 407,239 406,241 404,243 402,244 398,246 395,247 393,247 277,247"],
+  ["Suzuka International Racing Course",5807,34.845,136.533,"Asia/Tokyo","369,1 416,1 472,2 477,2 482,4 486,6 489,9 491,11 499,23 500,26 500,30 500,33 498,37 495,40 491,42 486,43 479,42 441,38 436,39 433,41 429,44 422,52 417,55 412,56 408,56 404,55 387,47 382,46 377,45 372,47 368,49 364,52 356,61 351,65 347,67 342,68 337,68 332,66 328,64 325,61 323,58 314,43 312,40 309,37 306,36 302,34 297,34 292,35 286,37 279,40 273,43 270,46 265,50 260,55 257,60 255,64 254,68 252,74 251,81 250,90 251,98 258,133 258,135 257,138 237,166 236,168 233,168 230,167 228,166 209,157 174,136 168,133 165,131 162,128 160,125 158,121 156,117 150,105 149,103 147,102 145,102 143,103 141,104 140,106 140,108 141,111 146,126 150,138 152,145 153,150 153,154 153,161 151,167 149,172 144,181 138,188 133,193 126,198 118,204 109,209 102,212 96,214 90,216 82,217 74,217 67,216 60,215 38,207 27,204 23,203 19,204 15,206 11,209 7,214 4,218 2,223 0,228 0,233 1,238 4,241 8,244 11,246 15,247 20,247 27,246 36,244 45,243 56,240 68,237 79,234 91,228 101,224 111,218 127,209 144,199 165,187 185,175 199,166 218,156 222,153 225,149 227,145 229,141 232,132 234,124 235,116 236,107 235,90 234,66 234,60 234,56 234,52 235,49 236,48 237,48 242,47 246,46 248,45 249,43 249,40 249,34 250,28 251,23 255,18 259,13 264,9 270,6 276,4 283,1 292,0 301,0 369,1"],
+  ["Shanghai International Circuit",5451,31.34,121.219,"Asia/Shanghai","221,57 233,24 236,18 240,12 246,7 250,5 257,2 262,0 268,0 274,1 279,2 284,5 290,9 293,12 296,16 298,21 299,26 297,35 293,41 288,45 284,46 281,46 277,43 273,39 267,32 264,29 260,29 255,29 250,33 247,40 247,44 249,48 251,52 254,57 259,61 264,65 269,67 276,68 281,68 292,67 319,63 342,61 359,58 382,55 391,56 397,57 442,69 456,73 469,77 472,78 473,81 473,86 468,90 461,93 453,96 445,97 434,99 422,99 397,97 364,95 354,95 346,96 338,98 331,101 324,106 319,111 314,119 311,126 309,134 309,143 310,152 312,161 320,173 331,192 334,199 335,205 335,211 333,219 330,226 326,231 321,234 315,236 311,238 306,238 272,235 266,235 263,239 261,243 260,247 269,271 271,275 274,278 278,279 353,283 398,284 449,287 452,284 453,281 452,276 451,270 449,265 449,260 450,256 454,252 460,251 468,250 473,250 478,251 484,254 489,258 493,262 497,267 500,275 500,281 499,288 496,295 493,300 489,306 482,312 477,315 471,319 460,321 447,322 300,320 209,320 162,320 120,319 66,319 8,320 4,319 1,317 0,313 3,309 11,304 17,302 24,299 129,295 132,293 135,289 163,215 221,57"],
+  ["Miami International Autodrome",5412,25.958,-80.238,"America/New_York","245,50 315,90 317,93 316,96 314,100 300,111 296,116 295,125 297,135 296,146 293,154 280,165 265,171 255,174 241,175 229,173 216,168 146,130 136,125 131,124 126,124 120,125 113,128 107,131 101,137 94,141 86,143 78,143 70,139 62,132 54,126 46,122 38,121 28,123 19,126 12,130 7,136 2,144 0,153 1,161 2,166 5,169 11,172 18,171 26,169 35,169 54,172 89,178 125,175 180,170 196,174 215,180 230,185 251,190 272,193 293,192 315,188 336,180 381,161 408,149 421,143 453,124 471,111 474,106 473,102 469,99 461,95 455,91 451,85 450,78 452,70 456,65 461,63 477,63 484,62 488,60 493,54 500,40 499,36 495,35 492,33 491,27 497,6 496,3 493,1 477,0 245,2 60,2 55,4 54,8 56,13 62,18 73,26 84,31 92,33 100,32 109,28 131,17 143,13 158,11 173,12 187,17 245,50"],
+  ["Circuit Gilles-Villeneuve",4361,45.504,-73.526,"America/Toronto","367,92 395,99 416,105 432,110 443,115 473,135 477,136 480,135 489,128 491,126 495,127 497,129 499,131 500,135 500,139 498,143 494,147 486,156 479,162 472,167 464,172 443,181 429,185 426,186 423,185 421,184 417,180 414,178 412,177 409,177 378,183 374,185 367,189 362,191 355,192 348,192 342,190 337,188 303,171 301,170 298,170 295,171 292,174 291,180 290,183 287,186 283,188 280,189 277,190 274,190 268,189 262,188 254,186 247,183 221,172 207,164 196,158 184,151 175,145 168,140 136,112 133,109 133,106 134,103 135,100 135,97 135,93 134,89 132,85 128,81 96,54 78,40 65,32 51,24 46,22 41,20 5,10 3,9 1,8 0,5 1,2 3,1 5,0 6,0 14,3 25,8 29,9 34,10 46,10 57,10 123,17 132,18 300,64 307,66 308,67 309,69 309,72 310,75 311,76 314,77 343,85 367,92"],
+  ["Circuit de Monaco",3337,43.737,7.425,"Europe/Monaco","364,64 367,61 371,59 376,57 381,56 393,55 457,47 462,46 465,48 467,53 468,57 466,62 463,65 460,68 458,71 457,75 456,79 455,86 453,92 451,95 451,97 452,99 454,101 457,101 460,99 461,96 460,92 462,76 464,73 466,71 468,70 470,69 475,71 481,75 485,77 489,79 494,82 499,86 500,89 497,93 475,113 450,130 433,140 420,146 402,150 385,151 363,152 339,145 326,140 301,130 285,122 264,109 252,99 245,94 242,95 241,96 239,97 236,98 233,97 229,94 227,87 225,85 191,57 174,44 158,31 153,28 150,25 147,25 138,28 129,31 122,34 117,37 109,43 96,55 93,58 92,61 92,65 92,71 93,76 91,80 88,84 66,114 62,119 61,121 59,123 56,123 52,122 48,121 46,122 43,126 37,137 33,145 31,153 28,164 28,175 30,182 32,189 33,192 33,195 30,200 27,201 24,201 12,193 6,189 3,185 0,182 0,178 0,176 3,173 5,170 7,167 8,155 11,145 13,137 19,126 37,94 43,85 51,75 62,61 77,44 88,34 96,27 106,19 113,15 120,12 125,10 128,8 132,3 135,1 137,0 140,1 147,5 152,10 159,16 169,24 178,31 204,46 218,55 230,64 238,71 245,75 269,84 279,88 291,97 301,104 310,111 317,115 326,117 336,117 343,116 349,112 353,108 357,103 361,96 363,89 362,83 362,76 362,73 362,69 364,64"],
+  ["Autódromo Internacional do Algarve",4653,37.231,-8.628,"Europe/Lisbon","193,208 60,210 28,210 25,209 22,206 19,201 17,196 7,169 0,150 0,144 1,140 28,92 31,90 34,90 37,90 40,92 42,96 51,130 54,135 58,140 61,142 66,145 75,147 285,145 294,145 299,142 300,138 299,133 296,130 288,127 233,106 222,102 208,99 198,100 189,101 127,114 121,114 115,112 110,108 104,101 84,73 84,69 84,65 87,60 91,56 96,55 218,71 224,71 231,70 237,69 245,65 254,58 299,8 305,5 315,1 329,0 335,1 339,3 342,6 344,10 346,77 347,82 350,89 355,97 362,103 371,108 418,129 423,130 427,128 432,125 435,120 435,114 434,112 398,61 397,54 397,48 401,41 408,37 416,34 421,33 430,34 435,36 441,38 446,43 455,53 490,105 495,115 498,124 499,131 500,141 499,150 496,161 493,169 488,178 481,185 474,192 465,197 457,201 446,205 197,208 193,208"],
+  ["Silverstone Circuit",5891,52.072,-1.016,"Europe/London","7,133 0,79 0,70 2,62 5,57 11,51 19,47 28,44 44,39 60,34 77,31 88,29 115,26 138,25 147,23 155,19 166,12 173,9 178,9 184,10 208,18 218,18 225,16 230,13 243,3 248,1 255,0 261,1 268,6 274,13 280,22 285,30 290,35 300,40 323,51 447,110 482,130 490,136 495,140 498,146 500,152 500,157 499,163 497,169 493,173 488,178 486,179 473,185 462,192 453,200 448,205 442,211 433,221 409,243 407,245 407,248 409,251 417,260 418,263 418,266 417,268 414,272 410,276 404,281 398,285 391,288 383,290 380,291 377,290 374,289 367,285 279,225 260,211 256,208 253,203 251,197 250,192 251,185 253,165 253,158 253,151 251,144 249,137 245,131 211,91 209,89 207,85 206,82 207,79 209,77 212,76 236,67 239,65 241,62 241,59 239,55 236,53 233,51 225,49 218,47 211,45 204,45 197,45 190,45 187,47 183,51 69,190 67,194 64,199 64,205 65,212 68,218 71,220 76,222 98,223 102,225 106,228 109,233 110,238 109,244 106,248 103,251 99,253 95,254 90,253 83,250 48,235 41,230 35,225 28,217 23,211 20,203 17,197 14,182 7,133"],
+  ["Red Bull Ring",4318,47.223,14.762,"Europe/Vienna","334,281 299,290 214,314 208,314 205,311 198,298 177,270 154,238 136,210 120,182 93,124 86,108 74,90 57,69 28,40 2,14 0,10 0,7 3,5 10,4 32,1 54,0 76,0 97,2 122,6 198,20 233,25 307,28 313,30 317,34 319,38 318,43 316,48 309,59 303,66 292,75 280,82 266,87 250,89 234,88 170,78 162,79 155,82 149,86 143,92 140,99 138,106 138,113 139,120 141,125 172,179 177,185 185,190 195,192 204,191 213,187 219,182 225,175 231,167 237,161 244,156 253,151 265,147 277,144 376,141 452,139 460,139 468,142 474,147 479,153 483,162 499,214 500,219 499,222 497,225 491,230 483,235 473,240 461,245 447,250 334,281"],
+  ["Circuit de Spa-Francorchamps",7004,50.435,5.969,"Europe/Brussels","53,240 5,271 3,271 1,270 0,267 1,265 5,255 14,232 20,221 28,209 36,199 44,190 92,144 95,141 98,136 103,126 107,122 112,118 117,116 123,114 133,112 136,111 140,110 144,107 177,84 197,69 205,65 211,63 220,59 278,39 366,8 387,1 391,0 395,0 398,2 401,5 403,9 405,11 408,12 412,13 416,13 439,6 443,6 447,7 451,10 454,13 498,69 500,73 500,77 499,81 497,84 494,87 490,88 487,88 483,87 480,85 477,82 460,58 457,55 454,54 450,53 446,54 415,66 403,70 364,80 341,85 337,86 333,88 330,91 327,95 324,99 323,104 322,109 322,124 323,130 325,135 328,141 331,145 336,150 341,153 348,156 385,169 419,180 424,182 428,185 430,190 432,194 432,198 432,203 430,207 427,213 425,217 425,222 426,226 427,231 430,234 433,236 437,239 476,261 479,263 480,266 481,269 481,273 480,277 469,294 463,304 460,306 456,309 453,311 448,312 444,312 439,312 434,310 428,309 419,306 409,301 400,295 389,287 373,272 365,263 360,256 337,217 333,211 328,206 323,201 318,197 312,194 302,189 292,185 269,176 264,175 259,174 253,174 247,176 232,182 216,190 195,199 188,201 178,204 170,205 163,206 129,211 127,210 126,209 125,207 125,203 125,200 124,197 122,196 120,196 118,197 98,211 53,240"],
+  ["Hungaroring",4381,47.583,19.251,"Europe/Budapest","185,499 52,499 13,500 8,498 4,496 1,491 0,487 1,483 2,479 6,475 13,469 32,455 46,447 60,441 76,436 89,434 99,433 207,432 214,431 219,428 224,425 227,420 230,415 231,410 231,405 231,401 229,396 226,390 223,387 218,384 214,381 169,365 162,360 158,356 156,351 154,345 152,339 139,280 116,176 113,159 112,142 113,123 112,118 111,114 108,110 104,107 36,57 32,53 29,47 26,42 24,36 25,29 27,23 29,17 33,12 39,8 45,5 54,2 65,1 73,1 83,0 93,0 108,2 173,11 177,14 180,16 182,19 183,23 182,28 181,32 182,35 186,39 190,42 240,80 248,84 252,85 256,85 261,85 265,84 272,80 301,63 308,61 313,60 318,60 324,62 327,65 332,69 336,73 339,79 369,130 375,138 380,143 386,147 392,150 450,170 457,174 461,178 465,182 468,187 470,192 472,197 472,203 468,287 465,364 464,389 462,394 459,397 456,399 452,399 448,399 397,390 390,390 356,389 351,390 346,392 341,395 338,398 335,404 334,410 335,416 336,420 340,424 343,428 348,431 353,432 419,432 432,433 437,435 443,438 448,444 452,450 454,456 456,462 455,469 453,477 449,484 443,489 436,494 428,496 419,497 185,499"],
+  ["Autodromo Nazionale Monza",5793,45.623,9.287,"Europe/Rome","327,247 232,247 192,247 190,247 189,246 189,245 189,243 189,241 189,240 188,239 187,238 185,238 184,238 163,246 157,247 152,248 146,248 118,249 113,248 109,248 104,247 99,245 94,243 88,240 83,237 78,233 72,228 68,223 64,217 60,210 56,203 54,196 51,187 50,178 43,144 37,101 36,99 35,97 34,96 29,95 28,95 27,94 26,92 24,87 22,80 19,72 1,33 0,30 0,26 0,23 1,21 2,19 3,16 6,14 8,12 10,11 13,10 32,6 64,0 67,0 69,0 71,1 72,2 74,5 91,29 104,49 113,62 117,68 123,75 127,80 132,84 154,105 170,120 204,152 225,171 228,174 230,175 232,175 234,175 239,173 241,173 245,173 247,173 250,173 253,174 256,176 260,178 263,181 265,184 267,185 269,186 273,186 290,187 309,187 478,189 484,189 487,190 490,191 493,192 495,195 497,197 499,201 500,205 500,208 500,211 499,215 497,219 496,222 494,225 490,229 487,232 483,234 479,236 474,239 469,240 465,241 459,243 452,243 446,244 434,246 423,247 412,248 397,248 348,247 327,247"],
+  ["Circuito de Madring",5474,40.473,-3.621,"Europe/Madrid","27,194 18,142 16,139 5,139 3,137 1,129 0,119 1,111 5,100 12,93 76,54 109,33 122,27 131,23 137,21 153,17 171,15 185,16 199,18 213,23 221,28 224,30 227,30 228,27 231,25 234,25 237,27 240,29 247,28 259,24 268,22 274,17 280,13 286,12 307,6 315,4 319,0 321,0 324,3 328,9 333,11 337,11 343,10 359,1 363,1 392,1 404,2 409,5 414,12 421,21 428,24 435,24 440,23 465,13 473,12 481,13 488,16 495,22 499,30 500,39 499,48 495,58 487,67 477,72 467,73 457,73 447,69 437,63 433,60 398,32 377,18 373,17 368,18 362,24 348,43 341,51 335,55 329,57 299,56 293,57 286,60 279,65 273,70 269,77 266,85 266,122 268,129 272,136 273,139 270,142 255,152 233,164 227,167 222,170 219,176 218,181 220,203 220,214 216,224 209,232 203,235 134,246 126,248 122,249 121,253 126,260 127,264 130,290 128,292 110,297 88,302 58,307 50,308 45,303 44,297 27,194"],
+  ["Baku City Circuit",6003,40.369,49.841,"Asia/Baku","460,91 496,78 498,76 500,74 500,72 500,69 492,48 483,25 474,2 473,1 471,0 436,11 393,25 335,46 284,66 280,68 279,73 294,118 294,121 281,126 255,135 238,144 228,149 224,154 224,159 226,166 225,169 221,172 188,194 164,210 154,216 151,218 148,218 146,215 136,179 134,174 132,173 129,174 125,171 122,169 116,169 113,169 111,167 110,163 109,156 106,153 103,153 89,157 76,161 47,173 25,184 20,187 16,193 9,211 2,234 1,238 1,285 0,289 1,292 47,320 55,324 64,330 70,333 73,332 77,328 84,317 91,305 98,293 100,291 137,262 142,258 145,251 151,228 152,223 155,219 161,215 211,182 220,176 225,173 241,167 275,155 308,143 341,132 366,123 423,103 460,91"],
+  ["Intercity Istanbul Park",5338,40.957,29.411,"Europe/Istanbul","130,249 196,261 201,261 205,257 206,254 209,236 210,226 213,220 218,212 228,204 240,199 263,196 275,196 290,197 316,203 331,208 340,212 351,218 357,220 364,220 371,216 377,211 381,205 386,185 389,181 393,179 397,181 409,188 420,193 427,194 431,192 433,188 437,169 437,165 434,160 357,69 353,62 352,57 354,53 357,49 361,47 371,46 379,47 385,49 413,67 435,83 446,92 452,96 456,96 480,94 484,92 498,75 500,70 500,65 498,50 494,39 488,25 484,21 478,17 467,15 328,0 319,1 315,3 314,8 315,17 316,24 313,31 222,138 215,142 204,146 8,166 3,168 1,172 0,176 2,182 5,185 16,188 18,191 19,194 16,199 5,216 4,219 6,223 10,224 130,249"],
+  ["Marina Bay Street Circuit",4928,1.291,103.858,"Asia/Singapore","469,202 446,273 442,282 439,286 435,288 417,300 413,301 411,301 408,300 402,297 376,283 336,258 331,254 329,250 328,246 328,239 331,234 333,230 332,228 327,225 321,222 291,205 206,159 196,152 189,147 184,139 166,97 158,80 156,77 154,75 149,74 145,74 143,75 129,90 120,101 94,136 41,206 40,207 38,208 35,209 32,208 29,207 28,205 27,199 26,192 26,185 24,181 16,164 12,155 10,149 9,144 11,134 13,130 15,127 19,124 19,121 16,119 11,113 7,107 3,100 0,93 0,88 2,82 4,78 13,71 52,44 102,9 110,3 117,1 119,0 126,2 130,8 134,16 148,58 150,61 153,61 156,59 178,42 204,24 209,22 212,22 216,26 218,29 275,113 285,124 293,130 401,189 406,191 413,191 419,190 424,186 428,181 432,168 437,150 440,119 441,112 441,106 443,100 446,93 456,77 462,72 468,70 471,71 474,73 475,79 476,82 476,85 478,89 483,96 489,100 496,103 499,107 500,110 499,115 484,153 469,202"],
+  ["Circuit of the Americas",5514,30.135,-97.635,"America/Chicago","102,240 148,276 160,285 170,290 174,292 175,292 177,292 178,291 179,290 179,288 179,287 169,259 164,246 164,242 163,238 164,234 164,230 166,225 168,221 170,218 173,214 177,211 182,208 208,191 219,185 221,182 223,179 224,177 226,174 227,171 230,163 231,161 234,158 237,156 239,154 246,152 250,149 253,147 255,145 256,142 257,138 258,132 258,129 259,125 260,121 262,119 264,116 266,113 269,110 273,107 277,105 281,103 285,102 288,102 291,102 295,103 321,115 323,116 326,116 328,115 333,112 339,107 344,102 348,96 351,92 354,90 357,88 360,88 363,88 367,89 371,90 373,93 375,95 376,97 377,99 379,101 381,102 384,102 430,91 433,90 435,89 436,87 463,54 487,24 496,13 500,6 500,4 500,2 498,1 497,0 495,0 494,0 491,1 442,17 407,28 368,38 323,47 294,53 267,57 189,67 180,68 179,69 179,70 179,72 180,73 185,79 204,103 212,116 212,118 212,120 211,122 209,124 207,124 204,125 189,124 188,123 186,122 185,120 184,118 181,110 180,107 177,104 168,95 166,94 165,93 163,93 154,92 152,92 151,93 150,94 149,96 150,98 168,129 176,143 177,146 176,150 176,153 175,156 173,162 170,168 169,170 165,173 162,175 147,182 144,182 141,182 136,182 131,181 126,180 120,178 115,175 112,173 110,169 92,145 79,129 77,127 75,126 72,126 70,126 67,127 63,128 59,129 5,154 2,156 1,158 0,161 1,162 2,164 3,165 33,188 102,240"],
+  ["Autódromo Hermanos Rodríguez",4304,19.403,-99.09,"America/Mexico_City","60,184 168,126 203,107 239,85 257,75 303,51 384,9 401,1 405,0 407,0 409,2 410,3 421,23 422,25 424,25 435,24 438,23 440,24 442,26 448,39 453,50 457,63 459,75 467,156 472,248 473,255 474,258 476,259 479,260 496,259 498,259 500,261 500,263 499,266 489,300 488,302 486,304 484,304 478,305 476,304 473,300 426,213 424,210 421,209 418,208 414,208 397,209 390,209 385,208 379,205 371,200 365,197 360,196 355,197 349,198 308,219 303,221 299,221 297,220 294,219 279,207 275,206 271,205 262,205 224,210 214,213 200,218 99,272 96,272 95,272 92,271 90,268 72,246 58,231 56,230 54,229 51,230 49,232 48,236 48,243 48,246 46,249 43,250 39,251 35,252 31,253 14,263 11,264 9,264 7,263 5,261 3,256 1,248 0,241 0,232 2,224 6,217 11,211 16,207 25,202 60,184"],
+  ["Autódromo José Carlos Pace - Interlagos",4309,-23.701,-46.698,"America/Sao_Paulo","169,1 54,4 42,5 35,6 24,11 20,13 17,18 16,23 16,28 17,32 23,42 30,53 32,57 32,61 31,66 28,72 17,83 10,93 6,101 3,108 1,114 0,124 0,132 1,142 4,152 9,162 15,171 21,178 28,184 35,189 76,212 96,223 132,241 177,264 250,303 276,316 295,326 304,331 309,333 315,334 319,333 324,331 329,327 333,321 337,313 348,287 352,277 353,270 353,262 353,254 351,247 348,239 345,232 339,224 331,214 300,178 281,157 265,139 249,119 240,109 233,101 229,96 228,90 227,83 227,76 230,65 233,58 236,52 240,47 247,40 252,36 256,34 263,32 271,32 283,32 294,32 313,33 321,35 329,37 335,40 337,44 338,46 338,49 338,53 336,56 334,60 323,69 319,73 317,76 315,79 314,82 314,86 315,92 318,99 322,103 327,106 332,108 338,108 342,107 350,104 355,101 373,89 384,84 393,80 404,79 418,79 426,79 433,80 439,82 443,85 445,88 445,91 445,94 444,97 441,100 416,114 395,125 393,127 387,132 384,137 381,141 379,147 377,152 376,157 375,167 376,174 378,183 383,192 387,197 392,203 409,220 428,238 449,259 451,260 455,261 458,261 462,260 466,258 472,251 479,240 493,219 495,215 498,209 499,197 500,187 500,163 499,155 496,139 495,131 489,111 486,103 482,96 478,89 474,82 468,76 460,71 452,65 434,56 412,45 390,36 368,24 351,16 339,10 331,7 319,4 304,1 293,0 279,0 260,1 199,1 169,1"],
+  ["Las Vegas Street Circuit",6201,36.116,-115.166,"America/Los_Angeles","440,19 424,6 421,3 417,1 413,0 409,2 406,5 404,10 404,15 404,20 406,25 412,35 421,44 424,47 425,55 425,59 423,67 421,71 418,75 409,82 402,84 182,90 179,89 177,87 177,41 177,28 175,21 172,18 164,10 159,7 154,4 149,2 143,1 135,0 131,1 129,3 129,10 127,12 124,14 120,15 116,15 105,8 102,7 97,5 92,6 88,11 88,21 87,92 84,119 80,128 70,138 54,146 24,160 15,168 10,177 7,185 3,199 0,214 1,216 2,218 7,220 11,221 42,236 61,246 70,251 79,256 95,265 117,274 133,278 152,283 165,287 178,289 191,291 211,293 222,293 236,294 273,293 294,292 310,292 393,293 436,293 457,293 483,293 485,292 486,290 486,285 487,281 495,273 498,267 500,257 500,218 498,166 498,123 497,102 494,85 491,67 488,63 486,59 483,56 440,19"],
+  ["Losail International Circuit",5380,25.492,51.454,"Asia/Qatar","233,358 108,358 59,357 51,355 45,350 41,344 39,338 39,330 41,322 46,316 107,281 111,277 115,270 117,261 115,252 110,245 105,241 58,217 53,213 48,208 45,202 42,196 1,76 0,70 2,63 5,56 10,51 15,48 49,37 55,37 61,40 66,43 71,47 74,53 100,131 103,135 107,138 111,139 115,138 120,136 123,131 124,127 124,122 137,18 140,13 144,6 150,2 157,0 164,0 171,2 176,5 179,10 183,16 184,20 186,30 190,42 195,53 202,63 210,73 216,79 227,89 231,94 234,100 235,106 234,112 219,167 219,172 220,177 224,181 228,185 236,188 245,186 259,182 278,174 294,165 307,153 318,140 328,126 335,110 367,33 372,28 379,22 387,19 398,17 438,18 444,19 449,22 454,26 458,33 485,82 487,87 486,93 485,99 481,105 419,179 415,184 414,191 415,198 417,204 497,323 500,331 500,338 497,346 493,352 488,356 480,359 233,358"],
+  ["Yas Marina Circuit",5281,24.469,54.606,"Asia/Dubai","211,110 232,181 234,184 238,187 242,188 246,188 251,186 298,166 303,163 306,160 309,155 310,151 313,129 315,122 318,116 322,111 325,107 328,104 335,99 340,97 346,96 354,96 362,97 382,99 397,98 407,97 416,94 461,81 489,72 492,71 495,70 497,67 500,63 500,60 500,58 499,55 498,53 495,51 493,51 490,50 476,47 456,46 342,29 298,22 274,18 255,15 232,13 188,7 149,1 145,0 143,0 141,1 140,2 140,5 144,17 144,19 142,22 118,32 114,35 104,40 98,45 87,55 78,66 70,80 40,135 33,148 28,158 22,171 18,182 13,199 9,215 2,239 0,249 1,255 3,260 7,265 10,267 13,268 17,270 21,270 24,270 30,269 34,267 38,264 41,261 44,257 46,253 47,248 47,241 42,189 42,182 42,180 43,177 55,146 57,143 59,140 64,138 93,126 95,126 97,127 98,129 106,152 107,154 108,156 111,157 114,159 119,158 140,155 143,153 145,150 145,147 146,142 145,139 145,134 143,129 128,82 127,78 126,73 126,67 127,64 129,61 131,58 152,41 162,32 165,30 169,28 173,27 177,27 181,27 183,28 185,30 186,35 211,110"],
+  ["Circuit de Barcelona-Catalunya",4655,41.569,2.257,"Europe/Madrid","335,147 249,147 201,147 151,147 99,147 82,147 77,146 74,145 72,144 69,141 67,137 66,135 66,132 66,120 66,117 64,112 61,108 57,104 53,102 23,90 19,88 16,85 12,82 9,78 6,75 4,71 2,66 1,61 0,54 0,51 1,47 1,43 5,33 9,27 15,21 19,17 24,13 30,10 36,7 47,3 57,1 65,0 72,0 158,0 161,1 165,3 170,8 172,12 173,16 174,21 173,27 172,31 167,38 163,43 156,47 152,50 146,52 140,53 130,54 68,53 65,54 62,56 60,58 58,61 57,64 57,67 58,70 59,73 62,76 63,77 109,107 117,111 125,114 134,116 142,117 179,118 184,117 187,116 191,113 193,108 194,103 194,92 195,86 196,82 198,78 199,75 218,48 239,19 243,14 248,11 252,9 256,8 262,8 266,8 273,9 278,11 432,102 438,105 442,106 445,105 448,104 451,101 453,97 454,94 454,89 453,82 452,78 450,73 447,69 445,65 441,62 434,58 429,55 420,52 413,49 409,46 404,41 403,36 402,31 403,25 405,21 408,17 412,14 413,12 420,10 425,10 430,11 477,27 482,28 487,31 490,33 494,38 497,43 499,48 500,53 500,63 500,75 499,86 500,92 499,114 499,120 498,124 497,128 494,132 491,136 487,140 481,144 475,146 463,148 335,147"],
+  ["Circuit Zandvoort",4259,52.388,4.546,"Europe/Amsterdam","59,197 113,60 133,10 138,4 145,1 152,0 158,1 165,5 169,11 171,17 172,25 166,39 149,83 143,103 141,124 143,144 141,152 137,158 128,165 119,169 93,180 86,185 85,192 84,199 87,206 92,211 99,213 108,213 156,197 178,192 197,191 214,192 230,195 242,198 260,202 278,203 290,200 304,196 322,187 342,173 356,166 369,162 385,160 398,160 453,163 465,165 477,171 485,178 491,185 496,194 499,204 500,214 499,224 496,235 490,246 466,281 457,296 437,342 427,345 414,347 402,346 389,344 374,340 358,332 343,322 333,311 331,305 333,298 339,290 347,284 359,279 380,276 401,270 419,263 429,255 433,247 433,237 430,228 421,219 413,217 373,213 333,213 290,219 254,229 232,236 207,246 183,256 164,268 157,271 152,270 147,264 142,254 135,250 126,250 118,254 113,261 111,267 113,281 135,394 135,402 133,410 130,416 127,420 118,426 110,428 72,430 65,429 54,428 42,424 33,420 20,410 11,400 6,390 1,378 0,367 1,349 4,336 56,204 59,197"],
+  ["Autodromo Enzo e Dino Ferrari",4909,44.341,11.713,"Europe/Rome","315,36 306,36 249,26 229,25 217,25 159,32 130,40 127,42 125,44 125,46 123,56 122,59 118,61 92,75 88,80 49,187 49,190 49,194 54,210 54,212 53,216 51,218 2,263 0,265 0,268 1,271 3,275 5,277 8,278 12,278 93,264 103,263 116,264 126,265 140,267 154,269 161,270 166,269 169,267 173,263 178,255 184,237 185,230 185,221 184,213 172,166 172,163 174,159 179,150 186,138 189,137 191,137 194,137 205,141 208,142 326,137 327,138 329,141 330,144 332,145 334,145 380,124 386,121 405,106 416,96 427,85 452,58 457,54 463,51 497,34 500,32 500,28 499,25 488,3 486,1 483,0 479,0 476,1 430,20 414,27 405,31 397,33 392,34 315,36"],
+  ["Sepang International Circuit",5543,2.761,101.737,"Asia/Kuala_Lumpur","157,247 35,303 29,305 23,304 18,301 14,297 12,291 12,284 15,278 21,274 29,272 45,272 50,270 52,264 52,259 48,253 42,248 28,240 21,234 15,226 10,218 7,208 0,183 0,170 2,156 5,146 11,135 19,125 28,117 78,77 115,45 139,22 155,7 160,2 165,0 170,1 174,6 198,48 211,69 228,94 237,103 246,109 258,113 270,115 280,114 290,111 300,105 309,97 315,88 324,67 330,60 340,51 350,47 360,45 369,46 378,49 498,114 500,119 500,125 497,162 494,167 489,170 414,203 345,238 307,259 305,263 305,268 311,273 345,278 353,282 361,290 367,299 371,313 373,325 375,337 373,354 369,372 364,378 359,380 353,382 347,380 232,339 225,339 217,342 209,347 183,375 175,381 165,386 156,390 139,393 125,392 116,389 101,379 94,371 91,365 93,357 101,350 428,158 432,151 432,142 428,135 419,131 408,133 157,247"]
+];
+const F1_SAVED=[ // race, place, sprint weekend, then the five sessions in UTC
+  ["Bahrain","Sakhir",1,"03-12T11:30 03-12T15:30 03-13T12:00 03-13T16:00 03-14T15:00"],
+  ["Saudi Arabian","Jeddah",0,"03-19T13:30 03-19T17:00 03-20T13:30 03-20T17:00 03-21T18:00"],
+  ["Australian","Melbourne",1,"04-02T01:30 04-02T05:30 04-03T01:00 04-03T05:00 04-04T05:00"],
+  ["Japanese","Suzuka",1,"04-09T02:30 04-09T06:30 04-10T02:00 04-10T06:00 04-11T06:00"],
+  ["Chinese","Shanghai",0,"04-16T05:30 04-16T09:00 04-17T04:30 04-17T08:00 04-18T07:00"],
+  ["Miami","Miami",0,"04-30T17:30 04-30T21:00 05-01T16:30 05-01T20:00 05-02T20:00"],
+  ["Canadian","Montreal",1,"05-21T16:30 05-21T20:30 05-22T16:00 05-22T20:00 05-23T19:00"],
+  ["Monaco","Monte Carlo",1,"06-04T10:30 06-04T14:30 06-05T10:00 06-05T14:00 06-06T13:00"],
+  ["Portuguese","Portimão",0,"06-18T12:30 06-18T16:00 06-19T11:30 06-19T15:00 06-20T14:00"],
+  ["British","Silverstone",1,"07-02T11:30 07-02T15:30 07-03T11:00 07-03T15:00 07-04T14:00"],
+  ["Austrian","Spielberg",0,"07-09T11:30 07-09T15:00 07-10T10:30 07-10T14:00 07-11T13:00"],
+  ["Belgian","Spa",0,"07-23T11:30 07-23T15:00 07-24T10:30 07-24T14:00 07-25T13:00"],
+  ["Hungarian","Budapest",0,"07-30T11:30 07-30T15:00 07-31T10:30 07-31T14:00 08-01T13:00"],
+  ["Italian","Monza",1,"09-03T10:30 09-03T14:30 09-04T10:00 09-04T14:00 09-05T13:00"],
+  ["Spanish","Madrid",0,"09-10T11:30 09-10T15:00 09-11T10:30 09-11T14:00 09-12T13:00"],
+  ["Azerbaijan","Baku",0,"09-24T08:30 09-24T12:00 09-25T08:30 09-25T12:00 09-26T11:00"],
+  ["Turkish","Istanbul",0,"10-01T10:30 10-01T14:00 10-02T09:30 10-02T13:00 10-03T12:00"],
+  ["Singapore","Singapore",0,"10-08T09:30 10-08T13:00 10-09T09:30 10-09T13:00 10-10T12:00"],
+  ["United States","Austin",0,"10-22T17:30 10-22T21:00 10-23T17:30 10-23T21:00 10-24T20:00"],
+  ["Mexico City","Mexico City",0,"10-29T17:30 10-29T21:00 10-30T17:30 10-30T21:00 10-31T20:00"],
+  ["São Paulo","São Paulo",1,"11-05T14:30 11-05T18:30 11-06T14:00 11-06T18:00 11-07T17:00"],
+  ["Las Vegas","Las Vegas",0,"11-19T00:30 11-19T04:00 11-20T00:30 11-20T04:00 11-21T04:00"],
+  ["Qatar","Lusail",1,"12-03T13:30 12-03T17:30 12-04T14:00 12-04T18:00 12-05T16:00"],
+  ["Abu Dhabi","Abu Dhabi",1,"12-10T09:30 12-10T13:30 12-11T10:00 12-11T14:00 12-12T13:00"]
+].map(([n,p,sp,t],i)=>{
+  const names=sp?['Practice 1','Sprint Qualifying','Sprint','Qualifying','Race']:['Practice 1','Practice 2','Practice 3','Qualifying','Race'];
+  const sessions=t.split(' ').map((x,k)=>({name:names[k],at:Date.parse('2027-'+x+'Z')}));
+  return{round:i+1,name:n+' Grand Prix',place:p,start:sessions[4].at,timed:true,sprint:!!sp,lat:TRACKS[i][2],lon:TRACKS[i][3],sessions};
+});
+let f1={at:0,races:F1_SAVED,live:false};
+const f1Now=()=>Date.now();
+const RACE=2.5*36e5,upcoming=l=>l.filter(r=>r.start+RACE>f1Now());
+async function loadF1(){
+  const year=new Date().getFullYear();
+  for(const y of [year,year+1]){
+    const when=x=>x&&x.date&&x.time?Date.parse(x.date+'T'+x.time):null;
+    const list=(await getJSON(`https://api.jolpi.ca/ergast/f1/${y}/races/?limit=100`)).MRData.RaceTable.Races.map(r=>({
+      round:+r.round,name:r.raceName,place:r.Circuit.Location.locality,start:Date.parse(r.date+'T'+(r.time||'12:00:00Z')),timed:!!r.time,sprint:!!r.Sprint,
+      lat:+r.Circuit.Location.lat,lon:+r.Circuit.Location.long,
+      sessions:[['Practice 1',r.FirstPractice],['Practice 2',r.SecondPractice],['Sprint Qualifying',r.SprintQualifying],['Practice 3',r.ThirdPractice],
+        ['Sprint',r.Sprint],['Qualifying',r.Qualifying],['Race',r]].filter(x=>x[1]&&when(x[1])).map(([name,x])=>({name,at:when(x)})).sort((a,b)=>a.at-b.at)}));
+    if(upcoming(list).length){f1={at:Date.now(),races:list,live:true};store('f1',f1);break}
+  }
+  if(sub==='season')seasonList();
+}
+// the circuit nearest to a race, so a renamed race or track still finds its map
+function trackOf(r){
+  let best=null,d=.15;
+  for(const k of TRACKS){const e=Math.hypot(k[2]-r.lat,k[3]-r.lon);if(e<d){d=e;best=k}}
+  return best;
+}
+const zoneOf=r=>set.F1LOCAL==='OFF'?trackOf(r)?.[4]:undefined; // undefined means the viewer's own zone
+const shapes=new Map();
+function shapeOf(k){
+  if(!shapes.has(k)){const p=k[5].split(' ').map(q=>q.split(',').map(Number));shapes.set(k,{p,w:Math.max(...p.map(q=>q[0])),h:Math.max(...p.map(q=>q[1]))})}
+  return shapes.get(k);
+}
+function mapDraw(k,x,y,w,h){ // the circuit as one solid glowing line
+  const s=shapeOf(k),road=Math.max(5,Math.min(w,h)*.019),f=Math.min((w-road*2)/s.w,(h-road*2)/s.h),ox=x+(w-s.w*f)/2,oy=y+(h-s.h*f)/2;
+  cx.beginPath();s.p.forEach((q,i)=>cx[i?'lineTo':'moveTo'](ox+q[0]*f,oy+q[1]*f));cx.closePath();
+  cx.lineJoin='round';cx.strokeStyle=glow;cx.shadowColor=glow;cx.shadowBlur=4;cx.lineWidth=road;cx.stroke();
+  cx.shadowBlur=0;
+  return oy+s.h*f+road/2; // the bottom edge of the drawing
+}
+function fit(text,size,max){cx.font=bold(size);const w=cx.measureText(text).width;if(w>max)cx.font=bold(size*max/w)}
+// which weekend is on screen: view is null for the next race, or a place in the list while browsing
+let view=null,viewAt=0,navSeen='';
+function shown(){
+  const l=f1.races,n=l.findIndex(r=>r.start+RACE>f1Now());
+  if(view!==null&&Date.now()-viewAt>18e4)view=null; // back to the next race after three quiet minutes
+  const home=n<0?l.length-1:n;
+  return{i:view===null?home:Math.min(view,l.length-1),home:n};
+}
+const stepping=()=>(cur==='f1'&&!sub)||(cur==='results'&&resView==='race');
+function step(d){
+  if(cur==='results'){resAt=Math.max(0,Math.min(res.races.length-1,resAt+d));return}
+  const{i,home}=shown(),to=Math.max(0,Math.min(f1.races.length-1,i+d));
+  view=to===home?null:to;viewAt=Date.now();
+}
+function navDraw(i,home){
+  const key=i+'/'+home+'/'+f1.races.length;if(key===navSeen)return;navSeen=key;
+  $('navPrev').disabled=i===0;$('navNext').disabled=i===f1.races.length-1;$('navNow').classList.toggle('steady',home<0||i===home);
+}
+$('navPrev').addEventListener('click',()=>step(-1));
+$('navNext').addEventListener('click',()=>step(1));
+$('navNow').addEventListener('click',()=>{view=null});
+{
+  let from=null; // swipe left for the following race, right for the one before
+  cv.addEventListener('pointerdown',e=>{if(stepping()&&!booting){from={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)}});
+  cv.addEventListener('pointerup',e=>{
+    if(!from)return;const x=e.clientX-from.x,y=e.clientY-from.y;from=null;
+    if(stepping()&&Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.5)step(x<0?1:-1);
+  });
+  cv.addEventListener('pointercancel',()=>from=null);
+}
+// days until the weekend's first session, counted by calendar date in the zone on show
+function statusOf(r,timeZone){
+  const n=f1Now(),first=r.sessions[0]?.at??r.start;
+  if(r.start+RACE<n)return'FINISHED';
+  if(r.sessions.some(s=>s.at<=n&&n<s.at+(s.name==='Race'?RACE:36e5)))return'LIVE NOW';
+  if(first<=n)return'UNDERWAY';
+  const day=t=>Date.parse(new Date(t).toLocaleDateString('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'})),d=Math.round((day(first)-day(n))/864e5);
+  return d<1?'TODAY':d===1?'TOMORROW':`IN ${d} DAYS`;
+}
+function factsDraw(facts,pad,y,ss,tall){ // labelled boxes: a small label over its value
+  const vs=ss*1.12,ls=Math.max(12,ss*.58),bh=ls*1.35+vs*1.35+8,inset=Math.max(8,ss*.6);
+  // equal boxes, or sized to their text where four must share a phone's width
+  cx.font=bold(vs);const need=facts.map(f=>W<520?Math.max(cx.measureText(f[1]).width,f[0].length*ls*.7)+inset*2:1),sum=need.reduce((a,b)=>a+b,0);let bx=pad;
+  cx.strokeStyle=glow;cx.lineWidth=3;cx.strokeRect(pad+1.5,y+1.5,W-pad*2-3,bh);
+  facts.forEach(([label,value],n)=>{
+    const x=bx,bw=(W-pad*2)*need[n]/sum;bx+=bw;if(n)cx.fillRect(x-1.5,y,3,bh+3);
+    cx.shadowBlur=0;cx.globalAlpha=.7;fit(label,ls,bw-inset*2);cx.fillText(label,x+inset,y+5+ls*.75);cx.globalAlpha=1;
+    cx.shadowBlur=2;fit(value,vs,bw-inset*2);cx.fillText(value,x+inset,y+5+ls*1.35+vs*.65);
+  });
+  cx.shadowBlur=0;return y+bh+(tall?14:20);
+}
+function raceDraw(t){ // race week: the sessions on the left and the circuit on the right, or below it on a tall screen
+  const{i:at,home}=shown(),r=home<0&&view===null?null:f1.races[at],over=r&&r.start+RACE<f1Now();
+  navDraw(at,home);
+  if(!r){bigDraw(t,'F1 Schedule','DONE','',['Season finished. Next schedule not out yet']);return}
+  now=t;cx.clearRect(0,0,W,H);
+  const k=trackOf(r),zone=zoneOf(r),n=f1Now(),tall=H>W*1.05,pad=Math.max(16,W*.04),name=r.name.toUpperCase();
+  const part=(at,o)=>new Date(at).toLocaleDateString([],{...o,timeZone:zone}).toUpperCase();
+  cx.fillStyle=glow;cx.shadowColor=glow;cx.textBaseline='middle';cx.textAlign='left';
+  // heading
+  const ts=tall?Math.min(W*.085,H*.06,66):Math.max(22,Math.min(W*.055,H*.09,60)),ss=Math.max(14,ts*.46);
+  let y=tall?(W>520?76:66):Math.max(20,H*.045);
+  cx.shadowBlur=3;fit(name,ts,W-pad*2-(tall?0:140));cx.fillText(name,pad,y+ts*.5);y+=ts*1.2;
+  const facts=[['ROUND',`${r.round} OF ${f1.races.length}`],['LOCATION',r.place.toUpperCase()],['FORMAT',r.sprint?'SPRINT':'STANDARD']];
+  facts.push(['STATUS',statusOf(r,zone)]);
+  y=factsDraw(facts,pad,y,ss,tall);
+  // group the sessions by day in the zone being shown
+  const days=[];
+  for(const s of r.sessions){const d=part(s.at,{weekday:'short',month:'short',day:'numeric'});if(days.at(-1)?.d!==d)days.push({d,list:[]});days.at(-1).list.push(s)}
+  // this screen never shows results, so it can't spoil a race: a finished session only says DONE
+  const timeOf=s=>s.at+(s.name==='Race'?RACE:36e5)<=n?'DONE':s.at<=n?'NOW':clockOf(new Date(s.at),zone);
+  const units=r.sessions.length+days.length*1.25,foot=54,lw=tall?W-pad*2:(W-pad*3)*.47;
+  const mapH=tall?Math.min(W*.72,(H-y-foot)*.42):H-y-foot;
+  if(k){
+    const mx=tall?pad:pad*2+lw,mw=W-pad-mx,cs=Math.max(13,Math.min(20,ss*.9)),label=`${k[0].toUpperCase()}  ${(k[1]/1000).toFixed(3)} KM`;
+    // side by side, the name sits just under the circuit, well clear of the arrows
+    const low=mapDraw(k,mx,y,mw,mapH-cs*(tall?2:4)),ny=tall?y+mapH-cs*.8:low+cs*1.7;
+    cx.fillStyle=glow;cx.textAlign='center';cx.globalAlpha=.85;fit(label,cs,mw);cx.fillText(label,mx+mw/2,ny);cx.globalAlpha=1;cx.textAlign='left';
+  }
+  let ly=tall&&k?y+mapH+8:y;
+  const rh=Math.min((H-ly-foot)/units,tall?Math.max(40,W*.076):58);
+  let fs=rh*.6;cx.font=bold(100);
+  fs=Math.min(fs,(lw-16)/((cx.measureText('SPRINT QUALIFYING').width+cx.measureText(' 10:30 PM').width)/100));
+  if(!tall)ly+=Math.max(0,(H-ly-foot-rh*units)/2);
+  const next=at!==home?null:r.sessions.find(s=>s.at+(s.name==='Race'?RACE:36e5)>n);
+  for(const g of days){
+    cx.shadowBlur=0;cx.globalAlpha=.7;cx.font=bold(Math.max(13,fs*.8));cx.fillText(g.d,pad,ly+rh*.72);cx.globalAlpha=1;ly+=rh*1.25;
+    for(const s of g.list){
+      const mid=ly+rh/2,on=s===next,time=timeOf(s);
+      if(on){cx.fillRect(pad,ly+rh*.06,lw,rh*.88);cx.fillStyle=tube}
+      else{cx.globalAlpha=over?.75:s.at<n?.4:1;cx.shadowBlur=2}
+      cx.font=bold(fs);cx.fillText(s.name.toUpperCase(),pad+8,mid+fs*.05);
+      cx.textAlign='right';cx.fillText(time,pad+lw-8,mid+fs*.05);cx.textAlign='left';
+      cx.shadowBlur=0;cx.globalAlpha=1;cx.fillStyle=glow;ly+=rh;
+    }
+  }
+  const note=[zone?'TRACK TIME':'YOUR LOCAL TIME',f1.live?'':'SAVED SCHEDULE'].filter(Boolean);
+  cx.globalAlpha=.7;note.forEach((l,i)=>{fit(l,13,W-pad*2-190);cx.fillText(l,pad,H-27+(i-(note.length-1)/2)*17)});cx.globalAlpha=1;cx.textAlign='center';
+  announce(`${r.name}, ${facts.at(-1)[1].toLowerCase()}, ${zone?'track':'local'} time. `+days.map(g=>g.d+': '+g.list.map(s=>s.name+' '+timeOf(s)).join(', ')).join('. '));
+}
+function seasonList(){ // the whole calendar as a DOS listing; text only, since names come from the service
+  const box=$('season'),next=upcoming(f1.races)[0];let n=0;box.textContent='';
+  const add=(cls,...t)=>{const p=document.createElement('p');p.className=cls;p.style.setProperty('--n',Math.min(n++,30)*.5);
+    for(const [tag,x] of t){const e=document.createElement(tag);e.textContent=x;p.append(e)}box.append(p);return p};
+  add('',['span','REFINEMENT TERMINAL 1.0']);add('');add('',['span','C:\\>DIR F1\\'+new Date(f1.races[0].start).getFullYear()]);add('');
+  let mark;
+  for(const r of f1.races){
+    const d=new Date(r.start),timeZone=zoneOf(r),e=add('race'+(r===next?' next':r.start+RACE<f1Now()?' gone':''),['span',String(r.round).padStart(2,'0')],
+      ['span',d.toLocaleDateString([],{timeZone,month:'short',day:'2-digit'}).toUpperCase()],['b',(r.name.replace(/ Grand Prix$/,'')+(r.sprint?' *':'')).toUpperCase()],['span',r.start+RACE<f1Now()?'COMPLETE':r.timed?clockOf(d,timeZone):'']);
+    const open=()=>{const i=f1.races.indexOf(r);go('f1');view=r===next?null:i;viewAt=Date.now()};
+    e.tabIndex=0;e.setAttribute('role','button');e.addEventListener('click',open);
+    e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();k.stopPropagation();open()}});
+    if(r===next)mark=e;
+  }
+  add('');add('',['span','TAP A RACE TO OPEN IT']);add('',['span','* SPRINT. '+(set.F1LOCAL==='OFF'?'TRACK TIME':'YOUR LOCAL TIME')]);add('',['span',f1.live?'SOURCE: JOLPICA F1':'SOURCE: SAVED 2027 SCHEDULE']);
+  if(mark&&next.round>6)mark.scrollIntoView({block:'center'});
+}
+
+/* ---- weather: open-meteo.com ---- */
+const SAMPLE={current:{temperature_2m:41,apparent_temperature:36,relative_humidity_2m:62,weather_code:2,wind_speed_10m:9,is_day:1},
+  daily:{weather_code:[2,61,3,73,0],temperature_2m_max:[45,43,39,33,36],temperature_2m_min:[34,37,30,25,22],precipitation_probability_max:[10,80,25,70,0]}};
+let place=null,sky={at:0,data:SAMPLE,live:false},skyNote='';
+async function loadSky(){
+  if(!place||place.lat==null||DEMO)return;
+  const p=place,d=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}`
+    +'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day'
+    +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+    +'&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5');
+  if(place!==p)return;
+  sky={at:Date.now(),data:d,live:true};skyNote='';store('weather',sky);
+}
+const skyWord=c=>({0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Icy fog',56:'Freezing drizzle',57:'Freezing drizzle',66:'Freezing rain',67:'Freezing rain',
+  61:'Light rain',65:'Heavy rain',71:'Light snow',75:'Heavy snow',77:'Snow grains',85:'Snow showers',86:'Snow showers'})[c]||(c<60?'Drizzle':c<70?'Rain':c<80?'Snow':c<90?'Showers':'Thunderstorm');
+const skyIcon=(c,day)=>c<2?(day?'sun':'moon'):c===2?'part':c===3?'cloud':c<50?'fog':c<70||(c>79&&c<83)?'rain':c<90?'snow':'storm';
+const CLOUD='....###.... ...#####... ..#######.. .#########. ########### .#########. ';
+const ICONS={ // 11 by 11 pixels each
+  sun:'.....#..... .#...#...#. ..#.....#.. ....###.... ...#####... ##.#####.## ...#####... ....###.... ..#.....#.. .#...#...#. .....#.....',
+  moon:'....###.... ..###...... .###....... .##........ ###........ ###........ ###......#. .###....##. .#########. ..#######.. ....###....',
+  part:'...#....... .#.#.#..... ..###...... #####.###.. ..##.#####. .#.#######. ..######### ..######### ...#######. ........... ...........',
+  cloud:'........... ........... '+CLOUD+'........... ........... ...........',
+  rain:CLOUD+'........... ..#..#..#.. .#..#..#... ..#..#..#.. .#..#..#...',
+  snow:CLOUD+'........... .#...#...#. ...#...#... .#...#...#. ...#...#...',
+  storm:CLOUD+'.....##.... ....##..... ...#####... .....##.... ....#......',
+  fog:'........... ..#######.. ........... ########### ........... .#########. ........... ########### ........... ..#######.. ...........'
+};
+function icon(k,x,y,size){
+  const p=size/11;
+  (ICONS[k]||APPS[k].icon).split(' ').forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')cx.fillRect(x+i*p,y+j*p,p+.4,p+.4)}));
+}
+function weatherDraw(t){
+  if(place&&!sky.live&&!DEMO){bigDraw(t,place.name,'...','',[tried.weather&&Date.now()-tried.weather>15e3?'Can\'t reach the weather service. Trying again soon':'Waiting for Open-Meteo.com']);return}
+  now=t;cx.clearRect(0,0,W,H);
+  const {current:c,daily:d}=sky.data,F=set.TEMP==='FAHRENHEIT',deg=v=>Math.round(F?v:(v-32)/1.8)+'°';
+  const wind=Math.round(F?c.wind_speed_10m:c.wind_speed_10m*1.609)+(F?' MPH':' KM/H');
+  cx.fillStyle=glow;cx.shadowColor=glow;cx.textBaseline='middle';cx.textAlign='center';
+  const foot=H-14,strip=Math.max(104,Math.min(H*.27,190)),line=foot-20-strip,cs=Math.max(20,Math.min(W*.07,H*.075,52));
+  const city=(place?place.name:'Sample City').toUpperCase();
+  let cf=cs;cx.font=bold(cf);cf*=Math.min(1,(W*.88-50)/cx.measureText(city).width);
+  const top0=62,word=skyWord(c.weather_code).toUpperCase(),facts=[`FEELS LIKE ${deg(c.apparent_temperature)}`,`WIND ${wind}`,`HUMIDITY ${Math.round(c.relative_humidity_2m)}%`];
+  const narrow=W<520,fs=Math.max(14,cs*.5),factLines=narrow?[facts[0],facts.slice(1).join('  ')]:[facts.join('   ')];
+  const rest=cs*1.3+cs*1.35+factLines.length*fs*1.5;
+  // picture and temperature side by side, as large as the space above the forecast allows
+  const temp=deg(c.temperature_2m);cx.font=bold(100);
+  const tw=cx.measureText(temp).width,h=Math.max(40,Math.min((line-top0-rest-14),W*.86/(tw/72+1.25),H*.4)),wide=h*(tw/72+1.25);
+  let y=top0+Math.max(0,(line-top0-rest-h-14)/2);
+  cx.shadowBlur=3;cx.font=bold(cf);cx.fillText(city,W/2,y+cs*.5);y+=cs*1.3;
+  icon(skyIcon(c.weather_code,c.is_day),W/2-wide/2,y,h);
+  cx.shadowBlur=5;cx.textAlign='left';cx.textBaseline='alphabetic';cx.font=bold(h/.72);cx.fillText(temp,W/2-wide/2+h*1.25,y+h);
+  y+=h+cs*.95;cx.textBaseline='middle';cx.textAlign='center';cx.shadowBlur=3;cx.font=bold(cs*.8);cx.fillText(word,W/2,y);y+=cs*.7;
+  cx.shadowBlur=0;cx.globalAlpha=.85;cx.font=bold(fs);
+  for(const l of factLines){cx.fillText(l,W/2,y+fs*.4);y+=fs*1.5}
+  cx.globalAlpha=1;
+  // five days along the bottom
+  cx.shadowBlur=2;cx.fillRect(W*.03,line,W*.94,3);
+  const col=W*.94/5,today=new Date();
+  for(let i=0;i<5;i++){
+    const x=W*.03+col*(i+.5),day=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i),k=Math.min(strip*.3,col*.5),ls=Math.max(13,Math.min(strip*.13,col*.2));
+    cx.shadowBlur=2;cx.font=bold(ls);cx.fillText(i?day.toLocaleDateString([],{weekday:'short'}).toUpperCase():'TODAY',x,line+strip*.16);
+    icon(skyIcon(d.weather_code[i],1),x-k/2,line+strip*.27,k);
+    cx.fillText(deg(d.temperature_2m_max[i])+' '+deg(d.temperature_2m_min[i]),x,line+strip*.7);
+    cx.shadowBlur=0;cx.globalAlpha=.75;cx.fillText((d.precipitation_probability_max[i]??0)+'%',x,line+strip*.9);cx.globalAlpha=1;
+  }
+  cx.shadowBlur=0;cx.globalAlpha=.7;cx.font=bold(sky.live?12:15);
+  const note=(skyNote||(sky.live?`Open-Meteo.com  ${Date.now()-sky.at>36e5?'Last update':'Updated'} ${clockOf(new Date(sky.at))}`:'Sample data, not live')).toUpperCase();
+  cx.fillText(note,W/2,foot-2);cx.globalAlpha=1;
+  announce(`${city}: ${temp}, ${word}. ${note}`);
+}
+/* ---- the apps: name, DOS file name, one line about it, and a 12 by 12 pixel icon ---- */
+const APPS={
+  dash:{name:'Dashboard',exe:'DASHBORD',about:'EVERYTHING AT A GLANCE',icon:'############ #....#.....# #....#.....# #....#.....# #....####### #....#.....# ######.....# #....#.....# #....####### #....#.....# #....#.....# ############'},
+  file:{name:'File',exe:'FILE',about:'SORT THE NUMBERS',icon:'............ .####....... #....######. #..........# #..........# ############ #..........# #..........# #..........# #..........# ############ ............'},
+  clock:{name:'Clock',exe:'CLOCK',about:'THE TIME, LARGE',icon:'....####.... ..##....##.. .#....#...#. .#....#...#. #.....#....# #.....#....# #.....###..# #..........# .#........#. .#........#. ..##....##.. ....####....'},
+  count:{name:'Countdown',exe:'COUNT',about:'DAYS TO A DATE',icon:'..#......#.. ############ #..........# ############ #..........# #.##.##.##.# #..........# #.##.##.##.# #..........# #.##.##....# #..........# ############'},
+  f1:{name:'F1 Schedule',exe:'F1SCHED',about:'RACE WEEKENDS, NO SPOILERS',icon:'#........... ##..##..##.. ##..##..##.. #.##..##..## #.##..##..## ##..##..##.. ##..##..##.. #.##..##..## #.##..##..## #........... #........... #...........'},
+  results:{name:'F1 Results',exe:'F1RSLTS',about:'WINNERS AND STANDINGS',icon:'.....##..... ....###..... .....##..... .....##..... ....####.... ....#..#.... #####..#.... #...#..#.... #...#..##### #...#..#...# #...#..#...# ############'},
+  weather:{name:'Weather',exe:'WEATHER',about:'NOW AND FIVE DAYS',icon:'...#........ .#.#.#...... ..###....... #####.###... ..###....#.. .#.#......#. ..#........# ..#........# ...########. ............ ..#..#..#... .#..#..#....'},
+  birds:{name:'Birds',exe:'BIRDS',about:'RARITIES AND LIFERS NEARBY',icon:'............ ...###...... ..#...#..... ###.#.#..... ..#...##.... ..#.....##.. ..#..##...## ..#...###..# ...#......#. ....#####... .....#.#.... ....##.##...'},
+  saver:{name:'Screen Saver',exe:'SAVER',about:'TAP TO WAKE',icon:'############ #..........# #..#.......# #.......#..# #..........# #....#.....# #.........## #..#.......# ############ .....##..... ...######... ............'},
+  setup:{name:'Settings',exe:'SETTINGS',about:'COLOR, CLOCK, SAVER',icon:'............ ...##....... ############ ...##....... ............ .......##... ############ .......##... ............ ..##........ ############ ..##........'}
+};
+const pixels=k=>'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="'+k.split(' ').map((row,y)=>[...row.matchAll(/#+/g)].map(m=>`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`).join('')).join('')+'"/></svg>';
+$('menuApps').innerHTML=Object.entries(APPS).filter(([k])=>k!=='setup').map(([k,a])=>`<button data-app="${k}">${pixels(a.icon)}${a.name}</button>`).join('');
+$('menuApps').addEventListener('click',e=>{
+  const k=e.target.closest('[data-app]')?.dataset.app;if(!k)return;
+  menu(false);$('corner').focus({focusVisible:false});go(k);
+});
+
+/* ---- dashboard: tiles that open their app ---- */
+let tiles=[];
+function dashDraw(t){
+  now=t;cx.clearRect(0,0,W,H);tiles=[];
+  const tall=H>W*1.05,pad=Math.max(14,W*.03),gap=Math.max(8,W*.012),d=new Date(),inn=Math.max(10,Math.min(W,H)*.02);
+  cx.textBaseline='middle';cx.fillStyle=glow;cx.strokeStyle=glow;cx.shadowColor=glow;
+  const y0=66,full=W-pad*2,h=H-y0-pad;
+  cx.textAlign='left';cx.shadowBlur=2;
+  fit(d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}).toUpperCase(),Math.max(17,Math.min(30,W*.03)),full-64);
+  cx.fillText(d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}).toUpperCase(),pad,36);
+  const tile=(app,label,x,y,w,hh,big,subs,pic)=>{
+    tiles.push({app,x,y,w,h:hh});
+    cx.shadowBlur=2;cx.lineWidth=3;cx.strokeRect(x+1.5,y+1.5,w-3,hh-3);
+    const ls=Math.max(12,Math.min(18,hh*.1)),ss=Math.max(13,Math.min(26,hh*.125));
+    cx.textAlign='left';cx.shadowBlur=0;cx.globalAlpha=.7;fit(label,ls,w-inn*2);cx.fillText(label,x+inn,y+inn+ls*.45);cx.globalAlpha=1;
+    const top=y+inn+ls*1.3,low=y+hh-inn-subs.length*ss*1.25,room=low-top,iw=pic?Math.min(room*.95,w*.3):0;
+    if(pic)icon(pic,x+inn,top+(room-iw)/2,iw);
+    const bw=w-inn*2-(pic?iw*1.2:0);cx.font=bold(100);
+    const bs=Math.min(bw/cx.measureText(big).width*100,room*1.15);
+    cx.shadowBlur=4;cx.font=bold(bs);cx.fillText(big,x+inn+(pic?iw*1.2:0),top+room/2+bs*.03);
+    cx.shadowBlur=0;cx.globalAlpha=.85;
+    subs.forEach((l,i)=>{fit(l,ss,w-inn*2);cx.fillText(l,x+inn,low+ss*(.7+1.25*i))});cx.globalAlpha=1;
+  };
+  const c=sky.data.current,day=sky.data.daily,F=set.TEMP==='FAHRENHEIT',deg=v=>Math.round(F?v:(v-32)/1.8)+'°';
+  const at=shown(),race=at.home<0?null:f1.races[at.home],zone=race&&zoneOf(race),nx=race?.sessions.find(s=>s.at+(s.name==='Race'?RACE:36e5)>f1Now());
+  const left=event?daysTo(event.date):-1,near=rareNear();
+  const wait=left<0?'':left?left+(left===1?' DAY':' DAYS'):'TODAY',status=race?statusOf(race,zone).replace(/^IN /,''):'DONE';
+  const time=(x,y,w,hh)=>tile('clock','CLOCK',x,y,w,hh,clockOf(d),[]);
+  const weather=(x,y,w,hh)=>!sky.live&&!DEMO?tile('weather','WEATHER',x,y,w,hh,place?'...':'SET LOCATION',[place?place.name.toUpperCase():'TAP TO CHOOSE A TOWN']):tile('weather','WEATHER'+(sky.live?'':' (SAMPLE)'),x,y,w,hh,deg(c.temperature_2m),
+    [(place?place.name+'  ':'').toUpperCase()+skyWord(c.weather_code).toUpperCase(),`HIGH ${deg(day.temperature_2m_max[0])}  LOW ${deg(day.temperature_2m_min[0])}`].slice(hh<130?1:0),skyIcon(c.weather_code,c.is_day));
+  // the countdown's tile is only there while a date is still to come; a small one is headed by its name
+  const count=(x,y,w,hh)=>hh<125?tile('count',event.name.toUpperCase(),x,y,w,hh,wait,[]):tile('count','COUNTDOWN',x,y,w,hh,wait,[event.name.toUpperCase()]);
+  const next=(x,y,w,hh)=>{ // the circuit goes beside the words in a wide tile and above them in a tall one
+    tiles.push({app:'f1',x,y,w,h:hh});cx.strokeStyle=glow;cx.shadowBlur=2;cx.lineWidth=3;cx.strokeRect(x+1.5,y+1.5,w-3,hh-3);cx.shadowBlur=0;
+    const k=race&&trackOf(race),side=w>hh*1.15,ls=Math.max(12,Math.min(18,hh*.07)),top=y+inn+ls*1.5,foot=y+hh-inn;
+    cx.textAlign='left';cx.fillStyle=glow;cx.globalAlpha=.7;fit('NEXT RACE',ls,w-inn*2);cx.fillText('NEXT RACE',x+inn,y+inn+ls*.45);cx.globalAlpha=1;
+    const span=race?[race.sessions[0].at,race.start].map(v=>new Date(v).toLocaleDateString([],{month:'short',day:'numeric',timeZone:zone}).toUpperCase()):[];
+    const lines=race?[[race.name.replace(/Grand Prix/,'GP').toUpperCase(),1.15,1],[status,2.5,1],[span[0]===span[1]?span[0]:span.join(' - '),.85,.85],
+      [nx?`${nx.name.toUpperCase()}  ${new Date(nx.at).toLocaleDateString([],{weekday:'short',timeZone:zone}).toUpperCase()} ${clockOf(new Date(nx.at),zone)}`:'',.85,.85]]:[['DONE',2.5,1],['SEASON FINISHED',.85,.85]];
+    const tw=k&&side?(w-inn*2)*.48:w-inn*2,units=lines.reduce((a,l)=>a+l[1]*1.22,0),block=k&&!side?Math.min((foot-top)*.46,units*30):foot-top,u=Math.min(block/units,side?40:34,(cx.font=bold(100),Math.min(...lines.map(l=>tw/(cx.measureText(l[0]).width/100*l[1]||1)))*1.12));
+    if(k){
+      const mx=side?x+inn+tw+inn:x+inn*1.6,mw=side?w-inn*3-tw:w-inn*3.2,my=side?y+inn*1.4:top,mh=(side?foot-inn*.4:foot-units*u-inn)-my;
+      if(Math.min(mw,mh)>60)mapDraw(k,mx,my,mw,mh);
+    }
+    let ly=side||!k?top+(foot-top-units*u)/2:foot-units*u;
+    cx.fillStyle=glow;for(const [l,m,a] of lines){cx.globalAlpha=a;cx.shadowBlur=m>2?4:0;fit(l,u*m,tw);cx.fillText(l,x+inn,ly+u*m*.62);ly+=u*m*1.22}
+    cx.globalAlpha=1;cx.shadowBlur=0;
+  };
+  const alert_=(x,y,w,hh)=>{ // solid, so it stands out from the tiles
+    const p=near[0],is=hh*.62,tx=x+inn*2+is,more=near.length>1?`+${near.length-1} MORE`:'';tiles.push({app:'birds',x,y,w,h:hh,bird:p});
+    cx.fillStyle=glow;cx.shadowBlur=8;cx.fillRect(x,y,w,hh);cx.shadowBlur=0;cx.fillStyle=tube;icon('birds',x+inn,y+(hh-is)/2,is);
+    cx.fillStyle=tube;const fs=hh*.36;cx.font=bold(fs*.8);const mw=more?cx.measureText(more).width+inn*2:0;
+    if(more){cx.textAlign='right';cx.fillText(more,x+w-inn,y+hh*.52);cx.textAlign='left'}
+    const fresh=isNew(p),head=(fresh?'RARE, AND NEW FOR YOU':'RARE BIRD NEARBY')+(BIRDS.live?'':' (SAMPLE)'),l=`${p.name.toUpperCase()}  ${p.mi} MI ${compass(p.deg)}${w<600?'':', '+ago(p.hours)}`;
+    const hs=Math.max(11,hh*.21),nw=fresh?tag(tx,y+hh*.265,hs*1.35,tube,glow)+7:0;fit(head,hs,w-(tx-x)-mw-inn-nw);cx.fillText(head,tx+nw,y+hh*.27);fit(l,fs,w-(tx-x)-mw-inn);cx.fillText(l,tx,y+hh*.65);cx.fillStyle=glow;
+  };
+  const bar=near.length?Math.max(46,Math.min(72,H*.085)):0,room=h-(bar?bar+gap:0);
+  const stack=(x,w,list,high)=>{let y=y0;const sum=list.reduce((a,l)=>a+l[1],0),free=high-gap*(list.length-1);for(const [f,k] of list){const hh=free*k/sum;f(x,y,w,hh);y+=hh+gap}};
+  if(tall)stack(pad,full,[[time,1],[weather,1],[next,1.45],...(wait?[[count,.72]]:[])],room);
+  else{const w=(full-gap)/2;stack(pad,w,[[time,1],[weather,1],...(wait?[[count,.72]]:[])],room);stack(pad+w+gap,w,[[next,1]],room)}
+  if(bar)alert_(pad,y0+room+gap,full,bar);
+  cx.textAlign='center';
+  announce(`Dashboard. ${clockOf(d)}. ${sky.live||DEMO?deg(c.temperature_2m):place?'Weather loading':'No location set'}. Next race ${race?race.name+', ':''}${status}.${wait?` ${event.name}, ${wait}.`:''}${near.length?` Rare bird nearby${isNew(near[0])?', new for you':''}${BIRDS.live?'':', sample'}: ${near[0].name}, ${near[0].mi} miles.`:''}`);
+}
+// a rare bird raises the alert when it was seen close enough and lately enough for Settings; OFF never matches
+const rareNear=()=>once(BIRDS.all.filter(b=>!here&&b.mi<=parseInt(set.BIRDAREA)&&b.hours<=parseInt(set.BIRDTIME)*24).sort((a,b)=>isNew(b)-isNew(a)||a.hours-b.hours));
+cv.addEventListener('click',e=>{
+  if(cur!=='dash')return;
+  const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,k=tiles.find(k=>x>=k.x&&x<=k.x+k.w&&y>=k.y&&y<=k.y+k.h);
+  if(!k)return;
+  e.stopImmediatePropagation(); // so the app being opened doesn't take the same tap
+  go(k.app);
+  if(k.bird){birdTab='rare';birdMap=true;const i=mapBirds().findIndex(b=>b.name===k.bird.name);birdPick=i<0?null:i;birdList();cam.tab='';cam.next=birdPick}
+});
+
+/* ---- F1 results: the one app that shows them, and only after a yes ---- */
+const RES_SAVED=[ // 2026, from api.jolpi.ca: race, place, date, lat, long, sprint, then code, name, team and time of the first three
+  ["Australian Grand Prix","Melbourne","2026-03-08",-37.85,144.968,0,[["RUS","Russell","Mercedes","1:23:06.801"],["ANT","Antonelli","Mercedes","+2.974"],["LEC","Leclerc","Ferrari","+15.519"]]],
+  ["Chinese Grand Prix","Shanghai","2026-03-15",31.339,121.22,1,[["ANT","Antonelli","Mercedes","1:33:15.607"],["RUS","Russell","Mercedes","+5.515"],["HAM","Hamilton","Ferrari","+25.267"]]],
+  ["Japanese Grand Prix","Suzuka","2026-03-29",34.843,136.541,0,[["ANT","Antonelli","Mercedes","1:28:03.403"],["PIA","Piastri","McLaren","+13.722"],["LEC","Leclerc","Ferrari","+15.270"]]],
+  ["Miami Grand Prix","Miami","2026-05-03",25.958,-80.239,1,[["ANT","Antonelli","Mercedes","1:33:19.273"],["NOR","Norris","McLaren","+3.264"],["PIA","Piastri","McLaren","+27.092"]]],
+  ["Canadian Grand Prix","Montreal","2026-05-24",45.5,-73.523,1,[["ANT","Antonelli","Mercedes","1:28:15.758"],["HAM","Hamilton","Ferrari","+10.768"],["VER","Verstappen","Red Bull","+11.276"]]],
+  ["Monaco Grand Prix","Monte Carlo","2026-06-07",43.735,7.421,0,[["ANT","Antonelli","Mercedes","2:23:31.243"],["HAM","Hamilton","Ferrari","+6.271"],["HAD","Hadjar","Red Bull","+23.394"]]],
+  ["Barcelona Grand Prix","Barcelona","2026-06-14",41.57,2.261,0,[["HAM","Hamilton","Ferrari","1:32:28.105"],["RUS","Russell","Mercedes","+19.561"],["NOR","Norris","McLaren","+23.719"]]],
+  ["Austrian Grand Prix","Spielberg","2026-06-28",47.22,14.765,0,[["RUS","Russell","Mercedes","1:26:37.979"],["VER","Verstappen","Red Bull","+1.611"],["ANT","Antonelli","Mercedes","+1.986"]]],
+  ["British Grand Prix","Silverstone","2026-07-05",52.079,-1.017,1,[["LEC","Leclerc","Ferrari","1:27:11.335"],["RUS","Russell","Mercedes","+0.427"],["HAM","Hamilton","Ferrari","+0.772"]]],
+  ["Belgian Grand Prix","Spa","2026-07-19",50.437,5.971,0,[["ANT","Antonelli","Mercedes","1:24:42.479"],["LEC","Leclerc","Ferrari","+1.952"],["VER","Verstappen","Red Bull","+11.586"]]],
+  ["Hungarian Grand Prix","Budapest","2026-07-26",47.579,19.249,0,[["NOR","Norris","McLaren","1:39:56.180"],["VER","Verstappen","Red Bull","+15.080"],["ANT","Antonelli","Mercedes","+18.728"]]],
+  ["Dutch Grand Prix","Zandvoort","2026-08-23",52.389,4.541,1,[["NOR","Norris","McLaren","2:04:44.859"],["ANT","Antonelli","Mercedes","+11.536"],["RUS","Russell","Mercedes","+15.906"]]],
+  ["Italian Grand Prix","Monza","2026-09-06",45.616,9.281,0,[["ANT","Antonelli","Mercedes","1:51:15.281"],["RUS","Russell","Mercedes","+3.857"],["VER","Verstappen","Red Bull","+14.718"]]],
+  ["Spanish Grand Prix","Madrid","2026-09-13",40.465,-3.615,0,[["ANT","Antonelli","Mercedes","1:34:23.754"],["VER","Verstappen","Red Bull","+4.351"],["NOR","Norris","McLaren","+5.089"]]],
+  ["Azerbaijan Grand Prix","Baku","2026-09-26",40.373,49.853,0,[["RUS","Russell","Mercedes","1:38:02.143"],["VER","Verstappen","Red Bull","+0.196"],["HAD","Hadjar","Red Bull","+10.704"]]],
+  ["Bahrain Grand Prix in Malaysia","Kuala Lumpur","2026-10-04",2.761,101.738,0,[["VER","Verstappen","Red Bull","1:47:14.808"],["ANT","Antonelli","Mercedes","+2.307"],["HAM","Hamilton","Ferrari","+4.919"]]],
+  ["Singapore Grand Prix","Singapore","2026-10-11",1.291,103.864,1,[["VER","Verstappen","Red Bull","1:42:00.785"],["LEC","Leclerc","Ferrari","+7.335"],["ANT","Antonelli","Mercedes","+24.573"]]],
+  ["United States Grand Prix","Austin","2026-10-25",30.133,-97.641,0,[["ANT","Antonelli","Mercedes","1:35:16.650"],["LEC","Leclerc","Ferrari","+13.078"],["VER","Verstappen","Red Bull","+17.485"]]],
+  ["Mexico City Grand Prix","Mexico City","2026-11-01",19.404,-99.091,0,[["VER","Verstappen","Red Bull","2:20:28.772"],["HAM","Hamilton","Ferrari","+0.799"],["ANT","Antonelli","Mercedes","+4.006"]]],
+  ["Brazilian Grand Prix","São Paulo","2026-11-08",-23.704,-46.7,0,[["NOR","Norris","McLaren","1:35:23.504"],["VER","Verstappen","Red Bull","+14.602"],["HAD","Hadjar","Red Bull","+24.485"]]],
+  ["Las Vegas Grand Prix","Las Vegas","2026-11-22",36.115,-115.173,0,[["VER","Verstappen","Red Bull","1:27:39.624"],["NOR","Norris","McLaren","+0.639"],["PIA","Piastri","McLaren","+1.529"]]],
+  ["Qatar Grand Prix","Lusail","2026-11-29",25.49,51.454,0,[["ANT","Antonelli","Mercedes","1:23:58.209"],["RUS","Russell","Mercedes","+31.476"],["PIA","Piastri","McLaren","+33.017"]]],
+  ["Abu Dhabi Grand Prix","Abu Dhabi","2026-12-06",24.467,54.603,0,[["VER","Verstappen","Red Bull","1:27:36.635"],["PIA","Piastri","McLaren","+1.672"],["ANT","Antonelli","Mercedes","+2.315"]]]
+].map(([name,place,date,lat,lon,sprint,top],i)=>({round:i+1,name,place,date,lat,lon,sprint:!!sprint,top}));
+// every season from 1950, kept in its own file beside this page and read the first time it is wanted
+let hist=null,histTry=null,liveRes=null,resYear=2026;
+function loadHist(){
+  return histTry??=getJSON('f1-history.json').then(d=>{
+    const [,{names},{layouts}]=d,maps={};
+    for(const k in layouts)maps[k]=layouts[k];
+    hist=new Map(d.slice(3).map(o=>[o.year,o]));hist.names=names;hist.maps=maps;hist.ready=new Map();
+    yearUI();if(cur==='results'&&resView==='years')resShow('years');
+  }).catch(()=>{histTry=null});
+}
+const oldTracks=new Map(); // [circuit name, no length, .., shape] for a layout no longer raced
+function season(y){
+  if(liveRes?.year===y)return liveRes;
+  if(!hist?.has(y))return y===2026?savedRes:null;
+  if(!hist.ready.has(y)){
+    const o=hist.get(y),n=hist.names;
+    hist.ready.set(y,{at:0,year:y,live:false,drivers:o.drivers.map(([a,p])=>[n[a],p]),teams:o.teams.map(([a,p])=>[n[a],p]),
+      races:o.races.map(([name,place,md,lat,lon,sprint,lay,circuit,top],i)=>({round:i+1,name:name.endsWith('!')?name.slice(0,-1):name+' Grand Prix',place,date:y+'-'+md,lat,lon,sprint:!!sprint,lay,circuit,
+        top:top.map(([a,code,b,t])=>[code||n[a],n[a],n[b],t])}))});
+  }
+  return hist.ready.get(y);
+}
+const firstYear=()=>hist?Math.min(...hist.keys()):2026,lastYear=()=>Math.max(2026,liveRes?.year||0,...(hist?hist.keys():[]));
+function setYear(y,v){
+  const o=season(y);if(!o)return;
+  resYear=y;res=o;resAt=0;yearUI();if(v||resView!=='race')resShow(v||(resView==='years'?'list':resView));
+}
+function yearUI(){$('yearPick').textContent=resYear;$('yearPrev').disabled=resYear<=firstYear();$('yearNext').disabled=resYear>=lastYear()}
+$('yearPrev').addEventListener('click',()=>setYear(resYear-1));
+$('yearNext').addEventListener('click',()=>setYear(resYear+1));
+$('yearPick').addEventListener('click',()=>resShow(resView==='years'?'list':'years'));
+function layoutOf(r){
+  if(!r.lay||r.lay==='=')return r.lay===0?null:trackOf(r);
+  if(!oldTracks.has(r.lay))oldTracks.set(r.lay,[r.circuit,0,0,0,'',hist.maps[r.lay]]);
+  return oldTracks.get(r.lay);
+}
+const savedRes={at:0,year:2026,live:false,races:RES_SAVED,drivers:[["Antonelli",442],["Verstappen",341],["Russell",294],["Norris",284],["Hamilton",283],["Leclerc",262],["Piastri",200],["Hadjar",130],["Lawson",91],["Gasly",54],["Lindblad",38],["Colapinto",35],["Bearman",24],["Bortoleto",15],["Hülkenberg",14],["Sainz",11],["Ocon",7],["Alonso",7],["Albon",5],["Tsunoda",1],["Hirakawa",1],["Stroll",0],["Bottas",0],["Pérez",0],["Camara",0]],teams:[["Mercedes",736],["Ferrari",545],["Red Bull",485],["McLaren",484],["RB",116],["Alpine",89],["Haas",32],["Audi",29],["Williams",16],["Aston Martin",7],["Cadillac",0]]};
+let res=savedRes,resView='gate',resAt=0;
+async function loadResults(){
+  const root='https://api.jolpi.ca/ergast/f1/',now=new Date().getFullYear();
+  for(const y of [now,now-1]){
+    const top=await Promise.all([1,2,3].map(n=>getJSON(`${root}${y}/results/${n}/?limit=100`).then(j=>j.MRData.RaceTable.Races)));
+    if(!top[0].length)continue;
+    const table=(await getJSON(`${root}${y}/driverstandings/?limit=100`)).MRData.StandingsTable.StandingsLists[0],teams=(await getJSON(`${root}${y}/constructorstandings/`)).MRData.StandingsTable.StandingsLists[0];
+    const sprints=new Set((await getJSON(`${root}${y}/races/?limit=100`)).MRData.RaceTable.Races.filter(r=>r.Sprint).map(r=>r.round));
+    const one=r=>{const x=r?.Results?.[0];return x?[x.Driver.code||x.Driver.familyName.slice(0,3).toUpperCase(),x.Driver.familyName,x.Constructor.name.replace(/ F1 Team$/,''),x.Time?.time||x.status]:null};
+    liveRes={at:Date.now(),year:y,live:true,
+      races:top[0].map(r=>({round:+r.round,name:r.raceName,place:r.Circuit.Location.locality,date:r.date,lat:+r.Circuit.Location.lat,lon:+r.Circuit.Location.long,sprint:sprints.has(r.round),
+        top:top.map(l=>one(l.find(q=>q.round===r.round))).filter(Boolean)})),
+      drivers:table.DriverStandings.map(x=>[x.Driver.familyName,+x.points]),teams:teams.ConstructorStandings.map(x=>[x.Constructor.name.replace(/ F1 Team$/,''),+x.points])};
+    if(resYear===y||(resYear===2026&&resView==='gate')){resYear=y;res=liveRes}
+    yearUI();break;
+  }
+  if(cur==='results'&&(resView==='list'||resView==='standings'))resShow(resView);
+}
+function resShow(v){
+  resView=v;navSeen='';
+  const c=$('tube').classList,box=$('results');c.toggle('podium',v==='race');c.toggle('gate',v==='gate');
+  $('navView').textContent=v==='list'?'STANDINGS':'RACES';yearUI();$('navNow').classList.add('steady');
+  if(v==='race')return;
+  box.textContent='';box.scrollTop=0;let n=0;
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  const add=(cls,...t)=>{const p=el('p',cls);p.style.setProperty('--n',Math.min(n++,30)*.5);for(const [tag,x] of t)p.append(el(tag,'',x));return p};
+  const say=t=>box.append(add('',['span',t]));
+  if(v==='gate'){
+    say('C:\\>F1RSLTS');say('');say('WARNING');say('THIS PROGRAM SHOWS RACE WINNERS');say('AND CHAMPIONSHIP STANDINGS.');say('');
+    [['Y','YES, SHOW RESULTS',()=>resShow('list')],['N','NO, TAKE ME BACK',()=>go('dash')]].forEach(([k,t,f])=>{const b=el('button');b.style.setProperty('--n',n++*.5);b.append(el('span','',k),el('span','',t));b.addEventListener('click',f);box.append(b)});
+    return;
+  }
+  if(v==='years'){
+    say('C:\\>DIR RESULTS');say(hist?'PICK A SEASON':'LOADING SEASONS');say('');
+    for(let a=lastYear();a>=firstYear();){
+      const ten=Math.floor(a/10)*10;say(ten+'S');const g=el('div','yrs');
+      for(let y=Math.min(lastYear(),ten+9);y>=Math.max(ten,firstYear());y--){const b=el('button','',y);if(y===resYear)b.setAttribute('aria-current',true);b.addEventListener('click',()=>setYear(y,'list'));g.append(b)}
+      box.append(g);a=ten-1;
+    }
+    return;
+  }
+  say('C:\\>DIR RESULTS\\'+res.year+(v==='list'?'':'\\STANDINGS'));say('');
+  if(v==='list'){
+    res.races.forEach((r,i)=>{
+      const d=new Date(r.date+'T12:00:00'),p=add('race',['span',String(r.round).padStart(2,'0')],['span',d.toLocaleDateString([],{month:'short',day:'2-digit'}).toUpperCase()],['b',(r.name.replace(/ Grand Prix/,'')+(r.sprint?' *':'')).toUpperCase()],['span',(r.top[0]?.[0]||'').split(' & ')[0].toUpperCase()]);
+      const open=()=>{resAt=i;resShow('race')};
+      p.tabIndex=0;p.setAttribute('role','button');p.addEventListener('click',open);p.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();k.stopPropagation();open()}});box.append(p);
+    });
+    say('');say('TAP A RACE TO SEE ITS PODIUM');if(res.races.some(r=>r.sprint))say('* SPRINT WEEKEND');
+  }else{
+    const two=el('div','two');
+    for(const [title,rows] of [['DRIVERS',res.drivers],['TEAMS',res.teams]].filter(x=>x[1].length)){
+      const d=el('div');d.append(add('',['span',title]));
+      rows.forEach(([name,pts],i)=>{const p=add('race',['span',String(i+1).padStart(2,'0')],['b',name.toUpperCase()],['span',String(pts)]);p.style.gridTemplateColumns='1.6em minmax(0,1fr) auto';p.style.cursor='default';p.firstChild.style.display='block';d.append(p)});
+      two.append(d);
+    }
+    box.append(two);
+  }
+  say('');if(!res.teams.length&&v!=='list')say('NO TEAM TITLE BEFORE 1958');
+  say(res.live?'SOURCE: JOLPICA F1':hist?'SOURCE: TRACINGINSIGHTS RACEDATA':`SOURCE: SAVED ${res.year} RESULTS`);
+}
+function resultDraw(t){ // a finished race: its podium beside the circuit
+  now=t;cx.clearRect(0,0,W,H);
+  const r=res.races[resAt],k=layoutOf(r),tall=H>W*1.05,pad=Math.max(16,W*.04);
+  $('navPrev').disabled=resAt===0;$('navNext').disabled=resAt===res.races.length-1;
+  cx.fillStyle=glow;cx.shadowColor=glow;cx.textBaseline='middle';cx.textAlign='left';
+  const ts=tall?Math.min(W*.085,H*.06,66):Math.max(22,Math.min(W*.055,H*.09,60)),ss=Math.max(14,ts*.46);
+  let y=tall?(W>520?76:66):Math.max(20,H*.045);
+  cx.shadowBlur=3;fit(r.name.toUpperCase(),ts,W-pad*2-(tall?0:140));cx.fillText(r.name.toUpperCase(),pad,y+ts*.5);y+=ts*1.2;
+  const d=new Date(r.date+'T12:00:00');
+  y=factsDraw([['ROUND',`${r.round} OF ${res.races.length}`],['LOCATION',r.place.toUpperCase()],['FORMAT',r.sprint?'SPRINT':'STANDARD'],['DATE',d.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}).toUpperCase()]],pad,y,ss,tall);
+  const foot=54,lw=tall?W-pad*2:(W-pad*3)*.5,mapH=tall?Math.min(W*.72,(H-y-foot)*.42):H-y-foot;
+  if(k){
+    const mx=tall?pad:pad*2+lw,mw=W-pad-mx,cs=Math.max(13,Math.min(20,ss*.9)),label=k[0].toUpperCase()+(k[1]?`  ${(k[1]/1000).toFixed(3)} KM`:'');
+    const low=mapDraw(k,mx,y,mw,mapH-cs*(tall?2:4));
+    cx.fillStyle=glow;cx.textAlign='center';cx.globalAlpha=.85;fit(label,cs,mw);cx.fillText(label,mx+mw/2,tall?y+mapH-cs*.8:low+cs*1.7);cx.globalAlpha=1;cx.textAlign='left';
+  }
+  const ly=tall&&k?y+mapH+8:y,g=8,bh=Math.min((H-ly-foot-g*2)/3,130),sy=ly+Math.max(0,(H-ly-foot-bh*3-g*2)/2)*(tall?0:1);
+  r.top.forEach(([,name,team,time],i)=>{
+    const by=sy+(bh+g)*i,ns=bh*.62,fs=bh*.36,tx=pad+14+ns*.95,first=i===0;
+    cx.shadowBlur=first?0:2;cx.lineWidth=3;cx.strokeStyle=glow;
+    if(first){cx.fillRect(pad,by,lw,bh);cx.fillStyle=tube}else cx.strokeRect(pad+1.5,by+1.5,lw-3,bh-3);
+    cx.font=bold(ns);cx.fillText(String(i+1),pad+14,by+bh*.53);
+    fit(name.toUpperCase(),fs,lw-(tx-pad)-14);cx.fillText(name.toUpperCase(),tx,by+bh*.36);
+    cx.globalAlpha=.85;const info=`${team.toUpperCase()}   ${time}`;fit(info,Math.max(13,bh*.19),lw-(tx-pad)-14);cx.fillText(info,tx,by+bh*.73);cx.globalAlpha=1;cx.fillStyle=glow;
+  });
+  cx.shadowBlur=0;cx.globalAlpha=.7;cx.font=bold(13);cx.fillText(res.live?`${res.year} SEASON, LIVE`:`${res.year} SEASON`,pad,H-27);cx.globalAlpha=1;cx.textAlign='center';
+  announce(`${r.name} ${res.year}. `+r.top.map((x,i)=>`${i+1}, ${x[1]}, ${x[2]}`).join('. '));
+}
+
+/* ---- birds: eBird's "notable" and "recent" lists for the 30 miles around you.
+   The eBird key stays in the Supabase function "terminal-birds"; this page never sees it. ---- */
+const BIRDS={rare:[],all:[],needs:[],live:false,at:0};
+let here=null; // where you are right now, when that isn't the saved place
+const YOU=()=>{const p=DEMO?DEMO.you:here||place;return{lat:p.lat,lng:p.lng??p.lon}};
+const latest=(a,b)=>a.hours-b.hours,once=l=>{const had=new Set();return l.filter(b=>!had.has(b.name)&&had.add(b.name))};
+function placeBird({name,sci,where,hours,n,lat,lng}){
+  const o=YOU(),y=(lat-o.lat)*69,x=(lng-o.lng)*69.17*Math.cos(o.lat*Math.PI/180),d=Math.hypot(x,y);
+  return{name,sci,where:where.toUpperCase(),hours,n,lat,lng,mi:d<10?Math.round(d*10)/10:Math.round(d),deg:(Math.atan2(x,y)*180/Math.PI+360)%360};
+}
+function setBirds(d,at,live){ // times come as the clock read where the bird was seen
+  const zone=sky.live&&sky.data.utc_offset_seconds!=null?sky.data.utc_offset_seconds*1000:-new Date().getTimezoneOffset()*6e4;
+  const read=l=>l.map(b=>placeBird({...b,hours:b.hours??Math.max(0,Math.floor((Date.now()+zone-Date.parse(b.when.replace(' ','T')+(b.when.length>10?':00Z':'T12:00:00Z')))/36e5))})).filter(b=>b.mi<=MILES);
+  BIRDS.all=read(d.rare).sort(latest);BIRDS.rare=once(BIRDS.all);
+  BIRDS.needs=once(read(d.recent).filter(b=>!/\bsp\.|\/| x /.test(b.sci)));BIRDS.at=at;BIRDS.live=live;
+}
+let birdBusy=false,birdFault='';
+async function loadBirds(){
+  if(DEMO||!me||!(here||place)||(here||place).lat==null)return;
+  const o=YOU(),spot=o.lat.toFixed(2)+','+o.lng.toFixed(2);birdBusy=true;
+  try{
+    if(!WA.client)throw Error('local');
+    const {data,error}=await WA.client.functions.invoke('terminal-birds',{body:{lat:+o.lat.toFixed(2),lng:+o.lng.toFixed(2)}});
+    if(error||!data?.rare)throw Error('birds');
+    const u=me&&(here||place)&&YOU();if(!u||u.lat.toFixed(2)+','+u.lng.toFixed(2)!==spot)return;
+    setBirds(data,Date.now(),true);birdFault='';if(!here)store('birds',{spot,at:BIRDS.at,data});
+    cam.set=false;
+  }catch(e){birdFault='CAN\'T REACH EBIRD RIGHT NOW';throw e}
+  finally{birdBusy=false;if(cur==='birds'&&!sub)birdList()}
+}
+function noBirds(){BIRDS.rare=[];BIRDS.all=[];BIRDS.needs=[];BIRDS.live=false;BIRDS.at=0;tried.birds=0;cam.set=false;birdPick=null;birdFault=''}
+let birdTab='rare',birdMap=false,birdPick=null,life=new Set(recall('life-list')||[]);
+const seen=b=>life.has(b.sci.toLowerCase().split(' ').slice(0,2).join(' '))||life.has(b.name.toLowerCase().replace(/ \(.*\)$/,''));
+const isNew=b=>life.size>0&&!seen(b); // rare, and it would be a first for you
+const birdsNow=()=>(birdTab==='rare'?BIRDS.rare:BIRDS.needs.filter(b=>!seen(b))).slice().sort((a,b)=>birdTab==='rare'?latest(a,b):a.mi-b.mi);
+const mapBirds=()=>{const l=birdsNow().slice(0,H>W?10:12);return l};
+const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+let blips=[];
+function tag(x,y,h,back,ink){ // a small NEW label; returns its width
+  cx.save();cx.font=bold(h*.72);const w=cx.measureText('NEW').width+h*.6;cx.fillStyle=back;cx.fillRect(x,y-h/2,w,h);cx.fillStyle=ink;cx.textAlign='left';cx.shadowBlur=0;cx.fillText('NEW',x+h*.3,y+h*.05);cx.restore();return w;
+}
+$('navMap').addEventListener('click',()=>{birdMap=!birdMap;birdPick=null;birdList()});
+cv.addEventListener('click',e=>{ // pick a bird by its blip or its line in the key
+  if(cur!=='birds'||!birdMap||cam.moved||sub)return;
+  const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,d=30;
+  for(const k of blips){const m=k.w?(x>=k.x&&x<=k.x+k.w&&y>=k.y&&y<=k.y+k.h?0:99):Math.hypot(k.x-x,k.y-y);if(m<d){d=m;best=k}}
+  birdPick=best&&best.i!==birdPick?best.i:null;if(best&&best.w)cam.show=birdPick;
+});
+function radarDraw(t){ // you are the centre and north is up; a bird sits at its real direction and distance
+  now=t;cx.clearRect(0,0,W,H);blips=[];
+  const list=mapBirds(),tall=H>W*1.05,pad=Math.max(16,W*.04),far=Math.max(...list.map(b=>b.mi),5),reach=[5,10,20,30,50,100].find(v=>v>=far)||far,rings=reach<=5?[2.5,5]:[reach/2,reach];
+  const top=66,foot=30,keyH=tall?Math.min(list.length*34+8,(H-top-foot)*.46):0,R=(tall?Math.min(W-pad*2-20,H-top-foot-keyH-30):Math.min((W-pad*3)*.55,H-top-foot-24))/2,X=tall?W/2:pad+R+12,Y=top+14+R;
+  cx.fillStyle=glow;cx.strokeStyle=glow;cx.shadowColor=glow;cx.textBaseline='middle';cx.textAlign='left';
+  cx.shadowBlur=2;fit(birdTab==='rare'?'RARE NEARBY':'NOT SEEN YET',tall?21:Math.min(34,W*.03),W-pad*2-(tall?195:240));cx.fillText(birdTab==='rare'?'RARE NEARBY':'NOT SEEN YET',pad,36);
+  const turn=still.matches?-Math.PI/2:(t*.9)%(Math.PI*2);
+  if(!still.matches)for(let i=0;i<26;i++){cx.globalAlpha=.16*(1-i/26);cx.beginPath();cx.moveTo(X,Y);cx.arc(X,Y,R,turn-(i+1)*.035,turn-i*.035);cx.closePath();cx.fill()}
+  cx.shadowBlur=3;cx.lineWidth=3;cx.globalAlpha=1;cx.beginPath();cx.arc(X,Y,R,0,7);cx.stroke();
+  cx.shadowBlur=0;cx.lineWidth=2;cx.globalAlpha=.45;cx.beginPath();cx.arc(X,Y,R/2,0,7);cx.moveTo(X-R,Y);cx.lineTo(X+R,Y);cx.moveTo(X,Y-R);cx.lineTo(X,Y+R);cx.stroke();
+  cx.textAlign='center';cx.font=bold(15);cx.globalAlpha=.85;
+  for(const [l,x,y] of [['N',0,-1],['E',1,0],['S',0,1],['W',-1,0]]){const px=X+x*(R-14),py=Y+y*(R-14);cx.fillStyle=tube;cx.fillRect(px-10,py-10,20,20);cx.fillStyle=glow;cx.fillText(l,px,py+1)}
+  cx.font=bold(13);cx.globalAlpha=.7;cx.textAlign='left';rings.forEach((v,i)=>cx.fillText(v+' MI',X+5,Y-R*(i+1)/2+(i?28:-9)));
+  cx.globalAlpha=1;cx.fillRect(X-5,Y-5,10,10);
+  const place_=new Map();
+  list.forEach((b,i)=>{
+    const a=(b.deg-90)*Math.PI/180,key=b.deg+'/'+b.mi,n=place_.get(key)||0;place_.set(key,n+1);
+    const q=R*b.mi/reach,x=X+Math.cos(a)*q+n*22,y=Y+Math.sin(a)*q,since=((turn-a)%(Math.PI*2)+Math.PI*2)%(Math.PI*2),on=birdPick===i;
+    blips.push({i,x,y});
+    cx.globalAlpha=still.matches||on?1:.45+.55*Math.max(0,1-since/4);cx.shadowBlur=on?8:4;
+    cx.fillRect(x-10,y-10,20,20);if(on){cx.lineWidth=2;cx.strokeRect(x-15,y-15,30,30)}
+    cx.shadowBlur=0;cx.fillStyle=tube;cx.font=bold(14);cx.textAlign='center';cx.fillText(String(i+1),x,y+1);cx.fillStyle=glow;cx.globalAlpha=1;
+  });
+  // the key: numbers match the blips
+  const kx=tall?pad:pad*2+R*2+18,kw=W-pad-kx,ky=tall?Y+R+22:top+8,row=Math.min(tall?34:58,(H-foot-ky)/Math.max(1,list.length)),fs=Math.min(tall?17:22,row*.56);
+  list.forEach((b,i)=>{
+    const y=ky+row*i,on=birdPick===i;blips.push({i,x:kx,y,w:kw,h:row});
+    if(on){cx.fillRect(kx,y,kw,row-2);cx.fillStyle=tube}
+    const dist=`${b.mi} MI ${compass(b.deg)}`;cx.shadowBlur=on?0:1;cx.textAlign='right';cx.font=bold(fs*.9);const dw=cx.measureText(dist).width;cx.fillText(dist,kx+kw-6,y+row*(tall?.5:.36));
+    cx.textAlign='left';const nm=`${i+1}  ${b.name.toUpperCase()}`;fit(nm,fs,kw-dw-22);cx.fillText(nm,kx+6,y+row*(tall?.5:.36));
+    if(!tall&&row>36){cx.globalAlpha=.7;const l=`${b.where}  ${b.hours<24?b.hours+' HR AGO':Math.round(b.hours/24)+' DAY'+(b.hours<36?'':'S')+' AGO'}`;fit(l,Math.max(12,fs*.62),kw-12);cx.fillText(l,kx+6,y+row*.76);cx.globalAlpha=1}
+    cx.fillStyle=glow;
+  });
+  cx.shadowBlur=0;cx.globalAlpha=.75;cx.font=bold(13);cx.textAlign='left';
+  const p=list[birdPick];cx.fillText(tall&&p?`${p.where}, ${p.hours<24?p.hours+' HR AGO':Math.round(p.hours/24)+' DAYS AGO'}   ${BIRDS.live?'':'SAMPLE DATA'}`:BIRDS.live?'EBIRD.ORG  MAP NOT AVAILABLE RIGHT NOW':'SAMPLE DATA, NOT REAL SIGHTINGS',pad,H-15);
+  cx.globalAlpha=1;cx.textAlign='center';
+  announce('Bird map. '+list.map((b,i)=>`${i+1}, ${b.name}, ${b.mi} miles ${compass(b.deg)}`).join('. '));
+}
+/* ---- the street map: live OpenStreetMap streets, parks and water from OpenFreeMap, drawn in the screen's own colours.
+   Tiles are Mapbox Vector Tiles in the OpenMapTiles layout; tileRead below is all the decoding they need. ---- */
+const WORLD=2**23; // the whole world is this many units across, so a scale of 1 is street level
+const MILES=30;    // how far the Birds app looks
+const cam={x:0,y:0,z:0,box:null,moved:false,show:null},sheet=document.createElement('canvas'),tileBox=new Map();let source=null,mapRev=0,mapDown=false;
+const at2=p=>[(p.lng+180)/360*WORLD,(1-Math.asinh(Math.tan(p.lat*Math.PI/180))/Math.PI)/2*WORLD];
+const mileOf=p=>WORLD/(24901.5*Math.cos(p.lat*Math.PI/180));
+const utf=new TextDecoder();
+function* fields(b,i,end){ // walks one protobuf message: [field number, number or start, end]
+  const num=()=>{let v=0,k=1,c;do{c=b[i++];v+=(c&127)*k;k*=128}while(c>127);return v};
+  while(i<end){
+    const key=num(),f=Math.floor(key/8),w=key&7;
+    if(w===0)yield[f,num()];
+    else if(w===2){const n=num();yield[f,i,i+n];i+=n}
+    else i+=w===5?4:8;
+  }
+}
+const ROADS={motorway:'r0',trunk:'r0',primary:'r1',secondary:'r1',tertiary:'r2',minor:'r3',rail:'rail',transit:'rail'},TOWNS=['city','town','suburb','village','borough','quarter','neighbourhood','hamlet'];
+function tileRead(buf){
+  const b=new Uint8Array(buf),t={size:4096,names:[]};for(const k of ['water','park','r0','r1','r2','r3','rail','river'])t[k]=new Path2D();
+  for(const [f,i,end] of fields(b,0,b.length)){
+    if(f!==3)continue;
+    let name='';const feats=[],keys=[],vals=[];
+    for(const [g,s,e] of fields(b,i,end)){
+      if(g===1)name=utf.decode(b.subarray(s,e));
+      else if(g===2)feats.push([s,e]);
+      else if(g===3)keys.push(utf.decode(b.subarray(s,e)));
+      else if(g===4){let v=null;for(const [h,p,q] of fields(b,s,e))v=h===1?utf.decode(b.subarray(p,q)):p;vals.push(v)}
+      else if(g===5)t.size=s;
+    }
+    if(!['water','waterway','park','landcover','transportation','place'].includes(name))continue;
+    for(const [s,e] of feats){
+      const tag={};let kind=0,geo=null;
+      for(const [g,p,q] of fields(b,s,e)){
+        if(g===3)kind=p;else if(g===4)geo=[p,q];
+        else if(g===2){let i=p;const num=()=>{let v=0,k=1,c;do{c=b[i++];v+=(c&127)*k;k*=128}while(c>127);return v};while(i<q){const k=num();tag[keys[k]]=vals[num()]}}
+      }
+      if(!geo)continue;
+      const to=name==='water'?tag.class!=='swimming_pool'&&'water':name==='waterway'?/river|canal/.test(tag.class)&&'river':name==='park'?'park':name==='landcover'?/grass|wood/.test(tag.class)&&'park':name==='transportation'?(tag.ramp?'r2':ROADS[tag.class]):TOWNS.includes(tag.class)&&'names';
+      if(!to||(to==='park'||to==='water')&&kind!==3)continue;
+      let p=geo[0],x=0,y=0;const num=()=>{let v=0,k=1,c;do{c=b[p++];v+=(c&127)*k;k*=128}while(c>127);return v},zig=()=>{const v=num();return v%2?-(v+1)/2:v/2};
+      if(to==='names'){num();const n=tag['name:latin']||tag.name;if(n)t.names.push([n,zig(),zig(),TOWNS.indexOf(tag.class)*100+(+tag.rank||50)]);continue}
+      const path=t[to];
+      while(p<geo[1]){
+        const c=num(),op=c&7;
+        if(op===7){path.closePath();continue}
+        for(let n=c>>3;n--;){x+=zig();y+=zig();op===1?path.moveTo(x,y):path.lineTo(x,y)}
+      }
+    }
+  }
+  return t;
+}
+function loadArea(){
+  if(DEMO)return source??=DEMO.map.then(d=>{ // the prototype can't reach the map service, so it carries one saved area
+    const path=(lists,shut)=>{const p=new Path2D();for(const l of lists){let x=l[0],y=l[1];p.moveTo(x,y);for(let i=2;i<l.length;i+=2)p.lineTo(x+=l[i],y+=l[i+1]);if(shut)p.closePath()}return p},t={names:d.names.map((n,i)=>[...n,i]),x:d.x0*d.u,y:d.y0*d.u,w:d.w,h:d.h};
+    for(const k of ['water','park'])t[k]=path(d[k],true);for(const k of ['r0','r1','r2','r3','rail','river'])t[k]=path(d[k]);
+    mapRev++;return{one:t};
+  }).then(s=>source=s).catch(()=>{mapDown=true});
+  if(source)return source;
+  return source=getJSON('https://tiles.openfreemap.org/planet').then(j=>{mapDown=false;return source={url:j.tiles[0],top:j.maxzoom||14}}).catch(()=>{mapDown=true;source=null;setTimeout(()=>{if(cur==='birds')loadArea()},3e4)});
+}
+const ready=()=>source&&!source.then;
+function tileGet(n,x,y){ // a tile if it is here already; otherwise it is sent for, and the map redraws when it lands
+  const k=n+'/'+x+'/'+y,o=tileBox.get(k);
+  if(o){tileBox.delete(k);tileBox.set(k,o);if(o.at&&Date.now()-o.at>2e4)tileBox.delete(k);return o.r0?o:null}
+  if(!ready()||!source.url)return null;
+  const wait={};tileBox.set(k,wait);
+  wait.job=fetch(source.url.replace('{z}',n).replace('{x}',x).replace('{y}',y)).then(r=>{if(r.status===204||r.status===404)return new ArrayBuffer(0);if(!r.ok)throw 0;return r.arrayBuffer()})
+    .then(a=>{const t=tileRead(a);tileBox.set(k,t);mapRev++;return t}).catch(()=>{wait.at=Date.now();return null});
+  while(tileBox.size>90)tileBox.delete(tileBox.keys().next().value);
+  return null;
+}
+async function townAt(p){ // the name of the nearest town, from the map itself
+  await loadArea();if(!ready()||!source.url)return'';
+  const n=10,u=WORLD/2**n,[X,Y]=at2(p),x=Math.floor(X/u),y=Math.floor(Y/u);let t=tileGet(n,x,y);if(!t)t=await tileBox.get(n+'/'+x+'/'+y)?.job;
+  const far=i=>Math.hypot((i[1]/t.size+x)*u-X,(i[2]/t.size+y)*u-Y);
+  return t?.names.filter(i=>i[3]<400).sort((a,b)=>far(a)-far(b))[0]?.[0]||'';
+}
+function mapLimits(){
+  const b=cam.box;if(!b)return;
+  const you=YOU(),mile=mileOf(you),[X,Y]=at2(you),low=Math.min(b.w,b.h)/(MILES*2.3*mile),r=MILES*1.3*mile;cam.z=Math.min(1.1,Math.max(low,cam.z));
+  let x0=X-r,x1=X+r,y0=Y-r,y1=Y+r;
+  if(source?.one){const o=source.one,hx=b.w/2,hy=b.h/2;cam.z=Math.max(cam.z,b.w/o.w,b.h/o.h);x0=o.x+hx/cam.z;x1=o.x+o.w-hx/cam.z;y0=o.y+hy/cam.z;y1=o.y+o.h-hy/cam.z}
+  cam.x=Math.min(x1,Math.max(x0,cam.x));cam.y=Math.min(y1,Math.max(y0,cam.y));
+  $('zoomOut').disabled=cam.z<=low*1.001;$('zoomIn').disabled=cam.z>=1.099;
+}
+function mapZoom(by,x,y){ // keep the point under the finger still
+  const b=cam.box;if(!b)return;x??=b.x+b.w/2;y??=b.y+b.h/2;
+  const dx=x-b.x-b.w/2,dy=y-b.y-b.h/2,px=cam.x+dx/cam.z,py=cam.y+dy/cam.z;cam.z*=by;mapLimits();cam.x=px-dx/cam.z;cam.y=py-dy/cam.z;mapLimits();
+}
+function mapHome(){ // you and every bird
+  const ps=[YOU(),...mapBirds()].map(at2),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),b=cam.box,x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  cam.z=Math.min((b.w-90)/(x1-x0||1),(b.h-90)/(y1-y0||1),.35);cam.x=(x0+x1)/2;cam.y=(y0+y1)/2;mapLimits();
+}
+function mapNow(b){ // which pieces of the map are in view: [piece, left, top, width, and its share when borrowed from a coarser one]
+  if(source.one)return[[source.one,source.one.x,source.one.y,source.one.w,source.one.h,source.one.w]];
+  const n=Math.min(source.top,Math.max(4,Math.round(Math.log2(cam.z*WORLD/440)))),u=WORLD/2**n,out=[];
+  const hx=b.w/2/cam.z,hy=b.h/2/cam.z;
+  for(let x=Math.floor((cam.x-hx)/u);x<=(cam.x+hx)/u;x++)for(let y=Math.floor((cam.y-hy)/u);y<=(cam.y+hy)/u;y++){
+    let t=tileGet(n,x,y),k=0;
+    while(!t&&k<5&&n-k>4){k++;const o=tileBox.get((n-k)+'/'+(x>>k)+'/'+(y>>k));if(o?.r0)t=o}
+    if(t)out.push([t,x*u,y*u,u,u,t.size,u*2**k,(x>>k)*u*2**k,(y>>k)*u*2**k]);
+  }
+  return out;
+}
+function mapSheet(b){ // streets change only when you move or a tile lands, so they are kept on a sheet of their own
+  const r=cv.width/W,key=[cam.x,cam.y,cam.z,b.w,b.h,r,glow,tube,mapRev].join();if(sheet.key===key)return;sheet.key=key;
+  sheet.width=Math.round(b.w*r);sheet.height=Math.round(b.h*r);const g=sheet.getContext('2d'),z=cam.z;sheet.names=new Map();
+  g.strokeStyle=glow;g.lineJoin=g.lineCap='round';
+  for(const [t,x,y,w,h,size,whole=w,ox=x,oy=y] of mapNow(b)){
+    const X=v=>r*(b.w/2+(v-cam.x)*z),Y=v=>r*(b.h/2+(v-cam.y)*z),k=r*z*whole/size,x0=Math.round(X(x)),y0=Math.round(Y(y));
+    g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(x0,y0,Math.round(X(x+w))-x0,Math.round(Y(y+h))-y0);g.clip();
+    g.setTransform(k,0,0,k,X(ox),Y(oy));
+    const ink=(p,a,w)=>{g.globalAlpha=a;g.lineWidth=w*r/k;g.stroke(p)};
+    g.globalAlpha=.13;g.fillStyle=glow;g.fill(t.park);
+    if(z>.1)ink(t.r3,z>.3?.4:.2,z>.3?1.6:.8);
+    if(z>.16){g.setLineDash([5*r/k,5*r/k]);ink(t.rail,.3,1);g.setLineDash([])}
+    if(z>.05)ink(t.r2,.36,z>.3?2.4:1);ink(t.r1,z>.05?.5:.36,z>.3?3.2:z>.05?1.3:1);ink(t.r0,.9,z>.3?5:z>.05?2.8:2);
+    g.globalAlpha=1;g.fillStyle=tube;g.fill(t.water);g.globalAlpha=.42;g.fillStyle='#000';g.fill(t.water);
+    ink(t.river,.6,1.4);ink(t.water,.85,1.6);
+    g.restore();
+    for(const [n,nx,ny,o] of t.names){const k=whole/size,q=[n,ox+nx*k,oy+ny*k,o],old=sheet.names.get(n);if(!old||old[3]>o)sheet.names.set(n,q)}
+  }
+  sheet.names=[...sheet.names.values()].sort((a,b)=>a[3]-b[3]);
+}
+function streetDraw(t){
+  now=t;cx.clearRect(0,0,W,H);blips=[];
+  const list=mapBirds(),tall=H>W*1.05,pad=Math.max(16,W*.04),top=62,foot=30,title=birdTab==='rare'?'RARE NEARBY':'NOT SEEN YET';
+  const row=tall?Math.min(34,(H-top-foot)*.44/(list.length||1)):Math.min(58,(H-top-foot)/(list.length||1)),keyH=tall?row*list.length+10:0,kw=tall?W-pad*2:Math.min(370,W*.34);
+  const b={x:pad,y:top,w:tall?W-pad*2:W-pad*3-kw,h:H-top-foot-keyH},fresh=!cam.box||cam.tab!==birdTab||!cam.set;
+  if(!cam.box||['x','y','w','h'].some(k=>cam.box[k]!==b[k])){cam.box=b;const s=$('zoom').style;s.left=b.x+b.w-50+'px';s.top=b.y+6+'px';mapLimits()}
+  {const s=$('hereBtn').style;s.right=W-b.x-b.w+6+'px';s.top=b.y+b.h-68+'px'}
+  cx.fillStyle=glow;cx.strokeStyle=glow;cx.shadowColor=glow;cx.shadowBlur=2;cx.globalAlpha=1;cx.textBaseline='middle';cx.textAlign='left';
+  fit(title,tall?21:Math.min(34,W*.03),W-pad*2-(tall?195:240));cx.fillText(title,pad,34);cx.shadowBlur=0;
+  if(!ready()){cx.font=bold(18);cx.fillText('LOADING MAP',b.x+4,b.y+30);cx.textAlign='center';return}
+  if(fresh){mapHome();cam.tab=birdTab;cam.set=true;if(cam.next!=null){cam.show=cam.next;cam.next=null}}
+  const spot=p=>{const [x,y]=at2(p);return[b.x+b.w/2+(x-cam.x)*cam.z,b.y+b.h/2+(y-cam.y)*cam.z]};
+  if(cam.show!=null){const p=list[cam.show];cam.show=null;if(p){[cam.x,cam.y]=at2(p);cam.z=Math.max(cam.z,.2);mapLimits()}}
+  mapSheet(b);cx.save();cx.beginPath();cx.rect(b.x,b.y,b.w,b.h);cx.clip();cx.drawImage(sheet,b.x,b.y,b.w,b.h);
+  // distance rings
+  const [X,Y]=spot(YOU()),mile=mileOf(YOU())*cam.z,taken=[[X-16,Y-16,32,32]];
+  cx.lineWidth=1.5;cx.setLineDash([3,6]);cx.font=bold(13);
+  const step=[.25,.5,1,2,5,10].find(v=>v*mile>=(b.w<500?55:70))||10;
+  for(const m of [step,step*2,...(step>4?[]:[step*4])]){const q=m*mile;cx.globalAlpha=.8;cx.beginPath();cx.arc(X,Y,q,0,7);cx.stroke()}
+  cx.setLineDash([]);
+  const plate=(l,x,y,a)=>{const w=cx.measureText(l).width+8;cx.globalAlpha=.85;cx.fillStyle=tube;cx.fillRect(x-w/2,y-9,w,18);cx.globalAlpha=a;cx.fillStyle=glow;cx.textAlign='center';cx.fillText(l,x,y+1);taken.push([x-w/2,y-9,w,18])};
+  // birds share a square's row when they were seen in the same place
+  const count=new Map(),marks=list.map((p,i)=>{const [x,y]=spot(p),n=count.get(p.where)||0;count.set(p.where,n+1);const near=(v,lo,hi)=>v>lo-14&&v<hi+14?Math.min(hi-17,Math.max(lo+17,v)):v,m={i,x:near(x+n*24,b.x,b.x+b.w),y:near(y,b.y,b.y+b.h)};taken.push([m.x-14,y-14,28,28]);return m});
+  for(const m of [step,step*2])plate(m+' MI',X,Y+m*mile,.95);
+  // neighbourhood names, wherever there is room
+  cx.font=bold(tall?11:12);cx.textAlign='center';let shown=0;const most=b.w*b.h/(tall?15000:17000);
+  taken.push([b.x+b.w-54,b.y,54,150],[b.x+b.w-190,b.y+b.h-74,190,74]);
+  for(const [n,ox,oy] of sheet.names){
+    const nx=ox,ny=oy;
+    if(shown>most)break;
+    const x=b.x+b.w/2+(nx-cam.x)*cam.z,y=b.y+b.h/2+(ny-cam.y)*cam.z,l=n.toUpperCase(),w=cx.measureText(l).width+10;
+    if(x-w/2<b.x+4||x+w/2>b.x+b.w-4||y<b.y+12||y>b.y+b.h-26||taken.some(k=>x-w/2<k[0]+k[2]+6&&x+w/2>k[0]-6&&y-9<k[1]+k[3]+4&&y+9>k[1]-4))continue;
+    cx.globalAlpha=1;cx.lineWidth=4;cx.lineJoin='round';cx.strokeStyle=tube;cx.strokeText(l,x,y);cx.globalAlpha=.85;cx.fillStyle=glow;cx.fillText(l,x,y);taken.push([x-w/2,y-9,w,18]);shown++;
+  }
+  // you
+  cx.globalAlpha=1;cx.fillStyle=tube;cx.beginPath();cx.arc(X,Y,11,0,7);cx.fill();cx.strokeStyle=cx.fillStyle=glow;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,9,0,7);cx.stroke();cx.beginPath();cx.arc(X,Y,4,0,7);cx.fill();
+  if(!still.matches){const q=(t%2.4)/2.4;cx.globalAlpha=.7*(1-q);cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,9+q*26,0,7);cx.stroke()}
+  for(const {i,x,y} of marks){
+    const on=birdPick===i;blips.push({i,x,y});cx.globalAlpha=1;cx.fillStyle=tube;cx.fillRect(x-14,y-14,28,28);cx.fillStyle=glow;cx.shadowBlur=on?10:5;cx.fillRect(x-11,y-11,22,22);cx.shadowBlur=0;
+    if(on){cx.strokeStyle=glow;cx.lineWidth=2.5;cx.strokeRect(x-16.5,y-16.5,33,33)}
+    cx.fillStyle=tube;cx.font=bold(15);cx.textAlign='center';cx.fillText(String(i+1),x,y+1);
+  }
+  const credit=DEMO?'(C) OPENSTREETMAP CONTRIBUTORS':'OPENFREEMAP (C) OPENMAPTILES (C) OPENSTREETMAP';cx.font=bold(b.w<500?9:10);const cw=Math.min(b.w,cx.measureText(credit).width+10);cx.globalAlpha=.85;cx.fillStyle=tube;cx.fillRect(b.x,b.y+b.h-18,cw,18);cx.fillStyle=glow;cx.textAlign='left';cx.fillText(credit,b.x+5,b.y+b.h-8);
+  cx.restore();cx.globalAlpha=1;cx.strokeStyle=cx.fillStyle=glow;cx.shadowBlur=3;cx.lineWidth=3;cx.strokeRect(b.x,b.y,b.w,b.h);
+  const kx=tall?pad:b.x+b.w+pad,ky=tall?b.y+b.h+8:top,fs=Math.min(tall?17:21,row*.54);
+  list.forEach((p,i)=>{
+    const y=ky+row*i,on=birdPick===i;blips.push({i,x:kx,y,w:kw,h:row});cx.shadowBlur=on?0:1;cx.fillStyle=glow;
+    if(on){cx.fillRect(kx,y,kw,row-2);cx.fillStyle=tube}
+    const two=!tall&&row>36,ty=y+row*(two?.34:.5),dist=`${p.mi} MI ${compass(p.deg)}`;cx.textAlign='right';cx.font=bold(fs*.88);const dw=cx.measureText(dist).width;cx.fillText(dist,kx+kw-6,ty);
+    cx.textAlign='left';const nm=`${i+1}  ${p.name.toUpperCase()}`,fresh=birdTab==='rare'&&isNew(p),nh=fs*1.05,nw=fresh?nh*2.6:0;fit(nm,fs,kw-dw-22-nw);cx.fillText(nm,kx+6,ty);if(fresh)tag(kx+14+cx.measureText(nm).width,ty,nh,on?tube:glow,on?glow:tube);
+    if(two){cx.globalAlpha=.75;const l=`${p.where}   ${ago(p.hours)}`;fit(l,Math.max(12,fs*.62),kw-12);cx.fillText(l,kx+6,y+row*.74);cx.globalAlpha=1}
+  });
+  cx.shadowBlur=0;cx.fillStyle=glow;cx.globalAlpha=.8;const p=list[birdPick],line=tall&&p?`${p.where}, ${ago(p.hours)}`:(DEMO?'EXAMPLE: CHICAGO, NOT REAL SIGHTINGS':birdBusy?'ASKING EBIRD':birdFault||`EBIRD.ORG, UPDATED ${clockOf(new Date(BIRDS.at))}`+(birdsNow().length>list.length?`   ${birdTab==='rare'?'LATEST':'NEAREST'} ${list.length} OF ${birdsNow().length}`:''));fit(line,13,W-pad*2);cx.fillText(line,pad,H-14);
+  cx.globalAlpha=1;cx.textAlign='center';
+  announce((DEMO?'Bird map, example area Chicago, not real sightings. ':'Bird map. ')+list.map((p,i)=>`${i+1}, ${p.name}, ${p.where}, ${p.mi} miles ${compass(p.deg)}`).join('. '));
+}
+const ago=h=>h<1?'JUST NOW':h<24?h+' HR AGO':Math.round(h/24)+(h<36?' DAY AGO':' DAYS AGO');
+$('zoomIn').addEventListener('click',()=>mapZoom(1.6));
+$('zoomOut').addEventListener('click',()=>mapZoom(1/1.6));
+$('zoomMe').addEventListener('click',()=>{if(ready()){[cam.x,cam.y]=at2(YOU());cam.z=Math.max(cam.z,.3);mapLimits()}});
+{ // drag to move, pinch or scroll to zoom
+  const hands=new Map(),on=()=>cur==='birds'&&birdMap&&!sub&&ready(),spread=()=>{const [a,b]=[...hands.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+  const where=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}},within=p=>{const b=cam.box;return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h};
+  cv.addEventListener('pointerdown',e=>{if(!on())return;const p=where(e);if(!hands.size)cam.moved=false;if(!within(p))return;p.sx=p.x;p.sy=p.y;hands.set(e.pointerId,p);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{
+    const o=hands.get(e.pointerId);if(!o||!on())return;const p=where(e);
+    if(hands.size===1){if(!cam.moved&&Math.hypot(p.x-o.sx,p.y-o.sy)<6)return;cam.moved=true;cam.x-=(p.x-o.x)/cam.z;cam.y-=(p.y-o.y)/cam.z;o.x=p.x;o.y=p.y;mapLimits();return}
+    if(hands.size===2){const a=spread();o.x=p.x;o.y=p.y;const c=spread();cam.moved=true;cam.x-=(c.x-a.x)/cam.z;cam.y-=(c.y-a.y)/cam.z;mapZoom(c.d/a.d,c.x,c.y)}
+  });
+  for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>hands.delete(e.pointerId));
+  cv.addEventListener('wheel',e=>{if(!on())return;const p=where(e);if(!within(p))return;e.preventDefault();mapZoom(Math.exp(-e.deltaY*.0016),p.x,p.y)},{passive:false});
+}
+function birdList(note){
+  const box=$('birds');box.textContent='';box.scrollTop=0;let n=0;
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  const say=t=>{const p=el('p','',t);p.style.setProperty('--n',Math.min(n++,20)*.6);box.append(p)};
+  $('navView').textContent=birdTab==='rare'?'NOT SEEN':'RARE';
+  const stop=DEMO?'':!me?'in':!place&&!here?'place':'';$('tube').classList.toggle('nobirds',!!stop);
+  if(stop){
+    $('tube').classList.remove('radar');say('C:\\>BIRDS');say('');
+    const act=(t,f)=>{const b=el('button','');b.append(el('span','',1),el('span','',t));b.addEventListener('click',f);box.append(b)};
+    if(stop==='in'){say('SIGN IN TO SEE RARE BIRDS');say('REPORTED NEAR YOU');say('');act('SIGN IN',askAccount)}
+    else{say('WHERE SHOULD WE LOOK?');say('');act('SET LOCATION',askPlace)}
+    return;
+  }
+  const list=birdsNow();
+  $('tube').classList.toggle('radar',birdMap);$('navMap').textContent=birdMap?'LIST':'MAP';if(birdMap){hereUI();loadArea();return}
+  say(birdTab==='rare'?'C:\\>BIRDS /RARE':'C:\\>BIRDS /NOTSEEN');
+  say(birdTab==='rare'?'RARE BIRDS REPORTED NEARBY':life.size?'NEARBY, NOT ON YOUR LIFE LIST':'ALL BIRDS REPORTED NEARBY');say('');
+  for(const b of list){
+    const p=el('p','race bird'),fresh=birdTab==='rare'&&isNew(b);p.style.setProperty('--n',Math.min(n++,20)*.6);
+    const nm=el('b','');if(fresh)nm.append(el('i','new','NEW'));nm.append(b.name.toUpperCase());p.append(nm,el('span','',b.mi+' MI'),el('small','',`${b.where}   ${b.n>1?b.n+' BIRDS   ':''}${ago(b.hours)}`));
+    box.append(p);
+  }
+  if(!list.length)say(birdBusy||!DEMO&&!BIRDS.at&&!birdFault?'ASKING EBIRD':birdFault||(birdTab==='rare'?'NOTHING RARE THIS WEEK':'NOTHING NEW THIS WEEK'));
+  say('');
+  if(note)say(note);
+  say(life.size?`LIFE LIST: ${life.count||new Set([...life].filter(x=>x.startsWith('#'))).size||''} SPECIES`.replace('  ',' '):'NO LIFE LIST YET. IMPORT IT FROM THE MENU');
+  if(life.size&&birdTab==='rare')say('NEW: NOT ON YOUR LIFE LIST');
+  say(DEMO?'EXAMPLE: CHICAGO, NOT REAL SIGHTINGS':`${MILES} MILES AROUND ${here?'WHERE YOU ARE':place.name.toUpperCase()}, LAST 7 DAYS`);
+  if(!DEMO){say('');const a=el('a','','DATA FROM EBIRD.ORG');a.href='https://ebird.org';a.target='_blank';a.rel='noopener';a.style.cssText='color:inherit;display:inline-block;padding:10px 0';box.append(a)}
+}
+function readCSV(text){ // rows of cells, allowing quoted commas and line breaks
+  const rows=[[]];let cell='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;
+    else if(c===','){rows.at(-1).push(cell);cell=''}
+    else if(c==='\n'){rows.at(-1).push(cell.replace(/\r$/,''));cell='';rows.push([])}
+    else cell+=c;
+  }
+  rows.at(-1).push(cell);return rows;
+}
+$('lifeBtn').addEventListener('click',()=>{menu(false);$('lifeFile').click()});
+$('lifeFile').addEventListener('change',async e=>{ // eBird's own download; it is read here and kept on this device, and with your account if you are signed in
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let note='THAT FILE HAS NO BIRD NAMES IN IT';
+  try{
+    const rows=readCSV((await f.text()).replace(/^\uFEFF/,'')),head=rows[0].map(h=>h.trim().toLowerCase()),a=head.indexOf('common name'),b=head.indexOf('scientific name');
+    if(a>=0&&b>=0){
+      const names=new Set(),kinds=new Set();
+      for(const r of rows.slice(1)){
+        const sci=(r[b]||'').trim(),com=(r[a]||'').trim();
+        if(!sci||/\bsp\.|\/|\bx\b/.test(sci))continue; // skip spuhs, slashes and hybrids
+        const two=sci.split(' ').slice(0,2).join(' ').toLowerCase();kinds.add(two);names.add(two);names.add(com.replace(/ \(.*\)$/,'').toLowerCase());
+      }
+      if(kinds.size){for(const k of kinds)names.add('#'+k);life=names;store('life-list',[...names]);touch();note=`${kinds.size} SPECIES IMPORTED`}
+    }
+  }catch{note='COULD NOT READ THAT FILE'}
+  birdList(note);
+});
+
+/* ---- screen saver: circuits drawing themselves, a star field, or a flock ---- */
+const saver={start:null,kind:'',k:0,t0:0,stars:[],flock:[]};
+const WINGS=['#.........# ##.......## .###...###. ...#####... .....#.....','........... ...##.##... ..#######.. ###..#..### #.........#'];
+function saverDraw(t,dt){
+  now=t;cx.clearRect(0,0,W,H);cx.fillStyle=glow;cx.strokeStyle=glow;cx.shadowColor=glow;
+  if(saver.start===null){
+    saver.start=t;saver.t0=t;saver.k=Math.floor(Math.random()*TRACKS.length);
+    saver.stars=Array.from({length:170},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
+    saver.flock=Array.from({length:15},(_,i)=>{const side=i%2?1:-1,row=Math.ceil(i/2);return{dx:-row*46-Math.random()*14,dy:side*row*24+Math.random()*12,p:Math.random()*6,s:.8+Math.random()*.5}});
+  }
+  const kinds=['CIRCUITS','STARS','BIRDS'],kind=set.SAVER==='MIX'?kinds[Math.floor((t-saver.start)/20)%3]:set.SAVER;
+  if(kind!==saver.kind){saver.kind=kind;saver.t0=t}
+  const e=t-saver.t0;
+  if(kind==='CIRCUITS'){
+    const turn=11,u=e%turn,n=Math.floor(e/turn),tr=TRACKS[(saver.k+n*7)%TRACKS.length],s=shapeOf(tr);
+    if(!s.run){s.run=[0];for(let i=1;i<=s.p.length;i++){const a=s.p[i-1],b=s.p[i%s.p.length];s.run.push(s.run[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}}
+    const f=Math.min(W*.62/s.w,H*.62/s.h),ox=(W-s.w*f)/2+Math.sin(t*.11)*W*.13,oy=(H-s.h*f)/2+Math.cos(t*.083)*H*.13,total=s.run.at(-1);
+    const go=still.matches?total:Math.min(1,u/8)*total,pt=i=>s.p[i%s.p.length];
+    let hx=pt(0)[0],hy=pt(0)[1];
+    cx.globalAlpha=u>turn-1?Math.max(0,turn-u):1;cx.lineJoin=cx.lineCap='round';cx.lineWidth=Math.max(4,Math.min(W,H)*.009);cx.shadowBlur=5;
+    cx.beginPath();cx.moveTo(ox+hx*f,oy+hy*f);
+    for(let i=1;i<s.run.length;i++){
+      const a=pt(i-1),b=pt(i);
+      if(s.run[i]<=go){hx=b[0];hy=b[1]}else{const v=(go-s.run[i-1])/(s.run[i]-s.run[i-1]);hx=a[0]+(b[0]-a[0])*v;hy=a[1]+(b[1]-a[1])*v}
+      cx.lineTo(ox+hx*f,oy+hy*f);if(s.run[i]>go)break;
+    }
+    cx.stroke();if(go<total){cx.beginPath();cx.arc(ox+hx*f,oy+hy*f,cx.lineWidth*1.5,0,7);cx.fill()}
+    cx.lineCap='butt';cx.globalAlpha=1;cx.shadowBlur=0;
+  }else if(kind==='STARS'){
+    for(const s of saver.stars){
+      if(!still.matches)s.z-=dt*.16;
+      if(s.z<=.03){s.x=Math.random()*2-1;s.y=Math.random()*2-1;s.z=1}
+      const x=W/2+s.x/s.z*W*.32,y=H/2+s.y/s.z*H*.32,p=Math.max(2,(1-s.z)*8);
+      if(x<0||x>W||y<0||y>H){s.z=0;continue}
+      cx.globalAlpha=Math.min(1,.25+(1-s.z));cx.fillRect(x-p/2,y-p/2,p,p);
+    }
+    cx.globalAlpha=1;
+  }else{
+    const span=W+760,p=Math.max(2,Math.min(W,H)*.0045),x0=still.matches?W*.7:(e*W*.085)%span-20,y0=H*(.45+.2*Math.sin(e*.23));
+    cx.shadowBlur=2;
+    for(const b of saver.flock){
+      const x=x0+b.dx*p*.45,y=y0+b.dy*p*.45+Math.sin(t*.9+b.p)*9,q=p*b.s,w=WINGS[Math.sin(t*7*b.s+b.p)>0?0:1];
+      w.split(' ').forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')cx.fillRect(x+(i-5)*q,y+j*q,q+.3,q+.3)}));
+    }
+    cx.shadowBlur=0;
+  }
+  announce(`Screen saver, ${kind.toLowerCase()}. Press any key to return`);
+}
+
+function keepFresh(){
+  if(cur==='f1'||cur==='dash')refresh('f1',f1.at,432e5,loadF1);
+  if(cur==='results')refresh('results',liveRes?.at||0,216e5,loadResults);
+  if((cur==='weather'||cur==='dash')&&place)refresh('weather',sky.at,9e5,loadSky);
+  if((cur==='birds'||cur==='dash')&&me&&(place||here)&&!DEMO)refresh('birds',BIRDS.at,18e5,loadBirds);
+}
+setInterval(keepFresh,60000);
+function clockDraw(t){ // the time, alone on the screen, as large as fits
+  now=t;level=[...goal];cx.clearRect(0,0,W,H);
+  const d=new Date(),parts=new Intl.DateTimeFormat([],{hour:'numeric',minute:'2-digit',...(set.CLOCK==='12 HOUR'?{hourCycle:'h12'}:set.CLOCK==='24 HOUR'?{hourCycle:'h23'}:{})}).formatToParts(d),get=k=>parts.find(p=>p.type===k)?.value||'';
+  const hh=get('hour'),mm=get('minute'),half=get('dayPeriod').toUpperCase(),tall=H>W;
+  const face=n=>'700 '+n+'px "Open Sans",Verdana,sans-serif';
+  const y0=62,y1=H-62,cy=(y0+y1)/2;
+  // measure at 100px, then scale up to fit; AM or PM goes beside the time, or below it on a tall screen
+  cx.font=face(100);
+  const w1=cx.measureText(hh).width,wc=cx.measureText(':').width,w2=cx.measureText('00').width;
+  cx.font=face(30);
+  const wh=half&&!tall?cx.measureText(half).width+14:0,all=w1+wc+w2+wh;
+  const k=Math.min(W*.88/all,(y1-y0)*.86/(half&&tall?125:78)),lift=half&&tall?20*k:0;
+  let x=W/2-all*k/2;
+  cx.fillStyle=glow;cx.shadowColor=glow;cx.shadowBlur=5;cx.textAlign='left';cx.textBaseline='alphabetic';
+  const base=cy+36*k-lift;
+  cx.font=face(100*k);
+  cx.fillText(hh,x,base);
+  if(still.matches||d.getMilliseconds()<500)cx.fillText(':',x+w1*k,base-7*k);
+  cx.fillText(mm,x+(w1+wc)*k,base);
+  if(half){
+    cx.font=face(30*k);
+    if(tall){cx.textAlign='center';cx.fillText(half,W/2,base+42*k)}
+    else cx.fillText(half,x+(w1+wc+w2+14)*k,base);
+  }
+  cx.shadowBlur=0;cx.textBaseline='middle';
+  const say=`Clock, ${hh}:${mm} ${half}`.trim();
+  if(say!==shownTime){shownTime=say;cv.setAttribute('aria-label',say)}
+}
+function rails(){
+  head(); // double lines, bowed like the glass
+  const b=W*S.bow+3;
+  cx.strokeStyle=glow;cx.lineWidth=S.line;cx.shadowColor=glow;cx.shadowBlur=3;cx.beginPath();
+  for(const g of [0,S.gap]){
+    cx.moveTo(-4,top+g+b);cx.quadraticCurveTo(W/2,top+g-b,W+4,top+g+b);
+    cx.moveTo(-4,bottom-g-b);cx.quadraticCurveTo(W/2,bottom-g+b,W+4,bottom-g-b);
+  }
+  cx.stroke();cx.shadowBlur=0;
+}
+function glyph(q,t,wob){
+  cx.save();if(inSel(q))cx.font=thin();
+  cx.globalAlpha=Math.min(1,.95+(q.s-1)*.4);
+  cx.translate(q.x+q.ox+Math.sin(t*.9+q.p)*wob*q.a,q.y+q.oy+Math.cos(t*.7+q.p*2)*wob*q.a);
+  cx.scale(q.s,q.s);cx.fillText(digits.get(q.k),0,0);
+  cx.restore();
+}
+function frame(ms){
+  const dt=Math.min(.05,(ms-last)/1000);last=ms;
+  if(on&&W)draw(ms/1000,dt);
+  requestAnimationFrame(frame);
+}
+
+const at=e=>{const b=cv.getBoundingClientRect();demo=false;ptr={x:e.clientX-b.left,y:e.clientY-b.top}};
+cv.addEventListener('pointerdown',e=>{
+  if(e.button||cur!=='file')return;
+  at(e);cv.setPointerCapture(e.pointerId);drawing=true;moved=false;down={...ptr};
+  const q=nearest(ptr),again=inSel(q);
+  if(!again&&!fits(q))clearSel(); // too far from the held numbers: start afresh
+  pick(q);down.again=again;
+});
+cv.addEventListener('pointermove',e=>{
+  const from=ptr;at(e);
+  if(!drawing)return;
+  if(Math.hypot(ptr.x-down.x,ptr.y-down.y)>10)moved=true;
+  // walk along the stroke, so quick movements skip nothing
+  const a=from||ptr,n=Math.ceil(Math.hypot(ptr.x-a.x,ptr.y-a.y)/(cell/5))||1;
+  for(let i=1;i<=n;i++){
+    const p={x:a.x+(ptr.x-a.x)*i/n,y:a.y+(ptr.y-a.y)*i/n},q=nearest(p);
+    if(Math.hypot(q.x-p.x,q.y-p.y)<cell*.6&&fits(q))pick(q);
+  }
+});
+cv.addEventListener('pointerup',e=>{
+  if(!drawing)return;
+  drawing=false;
+  if(!moved&&down.again){clearSel();$('live').textContent='Selection cleared'} // tap a held number to let go
+  if(e.pointerType!=='mouse')ptr=null;
+});
+cv.addEventListener('pointerleave',()=>ptr=null);
+cv.addEventListener('pointercancel',()=>{drawing=false;ptr=null});
+cv.addEventListener('keydown',e=>{
+  if(cur!=='file')return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();demo=false;if(hot)choose(hot);return}
+  const m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
+  if(!m)return;
+  e.preventDefault();demo=false;
+  const h=hot||cells[0],r=Math.min(rows-1,Math.max(0,h.r+m[0])),c=Math.min(cols-1,Math.max(0,h.c+m[1])),q=cells[r*cols+c];
+  ptr={x:q.x,y:q.y};
+});
+
+function say(t){$('live').textContent=t} // read out by screen readers only
+// would this number still leave everything held inside one 3 by 3 square?
+function fits(q){
+  const a=[...picks].map(k=>k.split(',').map(Number)).concat([[q.r,q.c]]),R=a.map(x=>x[0]),C=a.map(x=>x[1]);
+  return Math.max(...R)-Math.min(...R)<3&&Math.max(...C)-Math.min(...C)<3;
+}
+function pick(q){
+  if(picks.has(q.k))return;
+  picks.add(q.k);
+  if(picks.size===8){ // drawn all the way round: the middle one joins in
+    const a=[...picks].map(k=>k.split(',').map(Number)),m=(Math.min(...a.map(x=>x[0]))+1)+','+(Math.min(...a.map(x=>x[1]))+1);
+    if(!picks.has(m))picks.add(m);
+  }
+  picked();
+}
+function picked(){
+  const full=picks.size===9;$('dock').classList.toggle('pick',full);
+  if(full)$('live').textContent='All 9 held. Choose a box.';
+}
+function choose(q){ // keyboard: take the whole group around a number
+  if(inSel(q)){clearSel();$('live').textContent='Selection cleared';return}
+  const r=Math.min(rows-2,Math.max(1,q.r)),c=Math.min(cols-2,Math.max(1,q.c));
+  picks.clear();
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)picks.add((r+i)+','+(c+j));
+  picked();
+}
+function clearSel(){picks.clear();$('dock').classList.remove('pick')}
+function keep(){undo.push({d:[...digits],b:boxes.map(b=>[...b])});if(undo.length>30)undo.shift()}
+function send(i){
+  if(picks.size&&picks.size<9){$('live').textContent=`${picks.size} of 9 held. Keep drawing.`;return}
+  if(!picks.size){
+    const n=boxes[i].length;
+    say(n?`Box ${i+1}: ${n} numbers, total ${boxes[i].reduce((a,b)=>a+b,0)}`:`Box ${i+1} is empty`);return;
+  }
+  if(boxes[i].length>=S.goal){say(`Box ${i+1} is full`);return} // the nine stay held for another box
+  const group=cells.filter(inSel),full=group.filter(q=>digits.get(q.k)!=='');
+  if(!full.length){clearSel();say('Those are already gone');return}
+  keep();
+  const el=$('boxes').children[i],b=el.getBoundingClientRect(),o=cv.getBoundingClientRect(),move=!still.matches;
+  const wait=move?S.open*(1-lid[i]):0,land=wait+S.fall; // open first, then drop
+  if(move)until[i]=now+land+.3;
+  const mx=full.reduce((a,q)=>a+q.x,0)/full.length,my=full.reduce((a,q)=>a+q.y,0)/full.length,jit=()=>(Math.random()-.5)*cell*.8;
+  full.forEach(q=>{
+    const v=digits.get(q.k);boxes[i].push(v);
+    if(move)fly.push({v,i,cx:mx,cy:my,dx:q.x-mx,dy:q.y-my,jx:jit(),jy:jit(),X:b.left+b.width/2-o.left,Y:b.top+b.height/2-o.top,t:now+wait+Math.random()*.16});
+  });
+  for(const q of group){digits.set(q.k,S.refill?rnd():'');if(move){q.s=0;q.wait=now+land+.1+Math.random()*.4}}
+  if(move)setTimeout(()=>flash[i]=now,land*1000);
+  clearSel();say(`${full.length} moved to box ${i+1}`);save();
+  setTimeout(show,move?land*1000:0); // the count goes up as they land
+}
+function back(){
+  const u=undo.pop();if(!u)return;
+  digits.clear();for(const [k,v] of u.d)digits.set(k,v);
+  for(const q of cells)if(!digits.has(q.k))digits.set(q.k,rnd());
+  boxes=u.b;fly=[];until.fill(-9);for(const q of cells)q.wait=0;clearSel();say('Undone');show();
+}
+function show(){
+  boxes.forEach((b,i)=>{
+    goal[i]=Math.min(1,b.length/S.goal);
+    $('boxes').children[i].setAttribute('aria-label',`Box ${i+1}, ${Math.round(goal[i]*100)}% full`);
+  });
+  $('name').textContent=`${S.title}, ${Math.round(goal.reduce((a,b)=>a+b,0)/goal.length*100)}% complete`;
+  save();
+}
+function save(){
+  try{localStorage.setItem('rt.number-boxes',JSON.stringify({d:[...digits],b:boxes}))}catch{}
+}
+$('boxes').innerHTML=boxes.map((b,i)=>`<button id="box${i+1}"></button>`).join('');
+[...$('boxes').children].forEach((e,i)=>{
+  e.addEventListener('click',()=>send(i));
+  e.addEventListener('pointerenter',v=>{if(v.pointerType==='mouse')over=i});
+  e.addEventListener('pointerleave',()=>over=-1);
+});
+addEventListener('keydown',e=>{
+  if(!on)return;
+  if(cur==='saver'){go(lastApp);e.preventDefault();return}
+  if(booting){endBoot();e.preventDefault();return}
+  if(cur!=='file'){
+    if(cur==='results'&&(resView==='list'||resView==='standings')&&$('menu').hidden&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();setYear(resYear+(e.key==='ArrowLeft'?-1:1))}
+    else if(stepping()&&$('menu').hidden&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+    else if(e.key==='Escape'){if($('menu').hidden){if(cur==='f1'&&!sub&&view!==null)view=null;else if(editing)cancelEdit();else if(sub)go(cur==='weather'&&!place&&!DEMO?'dash':cur);else if(cur==='results'&&(resView==='race'||resView==='years'))resShow('list');else go(setup||cur==='saver'?lastApp:'dash')}else{menu(false);$('corner').focus()}}
+    else if(setup&&!sub&&$('menu').hidden&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      const rows=[...$(cur).querySelectorAll('button')],at=rows.indexOf(document.activeElement);
+      if(/^[0-9]$/.test(e.key))rows.find(b=>b.dataset.n===e.key)?.click();
+      else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        e.preventDefault();const d=e.key==='ArrowDown'?1:-1;
+        rows[at<0?(d>0?0:rows.length-1):(at+d+rows.length)%rows.length].focus();
+      }
+    }
+    return;
+  }
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();back()}
+  else if(e.ctrlKey||e.metaKey||e.altKey)return;
+  else if(e.key==='Escape'){if($('menu').hidden)clearSel();else{menu(false);$('corner').focus()}}
+  else if(/^[1-4]$/.test(e.key))send(e.key-1);
+});
+
+function menu(open){
+  $('menu').hidden=!open;$('corner').setAttribute('aria-expanded',open);
+  $('reset').className='';$('resetText').textContent='Reset File';
+}
+const gridLabel=cv.getAttribute('aria-label');
+function go(app){ // switch between 'file', 'clock' and 'setup'
+  if(app==='count'&&lastApp!=='count')backTo=lastApp;
+  if(app!=='setup'&&app!=='saver')lastApp=app;
+  clock=app==='clock';setup=app==='setup';count=app==='count';cur=app;sub='';view=null;navSeen='';editing=false;clearSel();drawing=false;shownTime='';
+  const c=$('tube').classList;
+  for(const a of Object.keys(APPS))if(a!=='file')c.toggle(a,a===app);
+  c.toggle('away',app!=='file');c.remove('editing','city','account','hello','credits','season','podium','gate','radar','nobirds');
+  $('navView').textContent='SEASON';$('navNow').classList.add('steady');
+  if(app==='file')cv.setAttribute('aria-label',gridLabel);
+  $('goSetup').setAttribute('aria-current',setup);
+  for(const b of $('menuApps').children)b.setAttribute('aria-current',b.dataset.app===app);
+  if(app==='results'){resShow('gate');loadHist();yearUI()}
+  if(app==='birds')birdList();
+  if(app==='saver')saver.start=null;
+  if(setup)$('echo').textContent='';
+  if(count&&!event)edit();
+  if(app==='weather'&&!place&&!DEMO)askPlace();
+  keepFresh();window.WAStats?.screen?.(app);
+  try{localStorage.setItem('rt.screen-mode',lastApp)}catch{}
+}
+function store(k,v){k='rt.'+k;try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}
+function recall(k){try{return JSON.parse(localStorage.getItem('rt.'+k))}catch{return null}}
+const goodDate=d=>/^\d{4}-\d\d-\d\d$/.test(d||'');
+function edit(draft){ // the form for the countdown's name and date
+  editing=true;$('tube').classList.add('editing');
+  const v=draft||event||{name:'',date:''};
+  $('eventName').value=v.name;$('eventDate').value=v.date;$('editNote').textContent='';
+  $('clearEvent').style.display=event?'':'none';
+}
+function cancelEdit(){store('countdown-draft');event?go('count'):go(backTo)}
+function saveEvent(){
+  const name=$('eventName').value.trim(),date=$('eventDate').value;
+  if(!name||!goodDate(date)){$('editNote').textContent=name?'DATE NEEDED':'NAME NEEDED';$(name?'eventDate':'eventName').focus();return}
+  event={name,date};store('countdown',event);store('countdown-draft');touch();document.activeElement.blur();go('count');
+}
+let pageFrom='dash';
+function page(k){if(cur==='file')go('dash');if(sub||editing){const f=pageFrom;go(cur);if(['city','account','hello','credits'].includes(sub))sub='';pageFrom=f}$('tube').classList.remove('city','account','hello','credits');pageFrom=cur;open(k)} // a page over the current app, which it returns to
+function open(view){sub=view;$('tube').classList.add(view)} // a text page on top of the current app
+$('navView').addEventListener('click',()=>{ // race week or the whole season
+  if(cur==='results'){resShow(resView==='list'?'standings':'list');return}
+  if(cur==='birds'){birdPick=null;birdTab=birdTab==='rare'?'needs':'rare';birdList();return}
+  if(sub==='season'){const v=view;go('f1');view=v;viewAt=Date.now();return} // back to the race you came from
+  open('season');seasonList();$('navView').textContent='RACE WEEK';
+});
+$('cityBtn').addEventListener('click',()=>{menu(false);askPlace()});
+{
+  let n=0;const line=t=>`<p style="--n:${n++}">${t}</p>`,row=(k,at,t)=>`<button ${at} style="--n:${n++}"><span>${k}</span><span>${t}</span></button>`,end=id=>line('')+line(`C:\\&gt;<span id="${id}" aria-live="polite"></span><span class="cur"></span>`);
+  $('city').innerHTML=line('REFINEMENT TERMINAL 1.0')+line('')+line('C:\\&gt;LOCATION')+line('')
+    +'<label for="cityName">TOWN: <input id="cityName" maxlength="60" autocomplete="off" enterkeyhint="done"></label>'+line('')
+    +row(1,'id="saveCity"','SAVE')+row(2,'id="mineCity"','USE MY LOCATION')+row(0,'id="leaveCity"','CANCEL')+line('')+line('A TOWN OR A ZIP CODE')+line('USED FOR WEATHER AND BIRDS')+end('cityNote');
+  n=0;$('account').innerHTML=line('REFINEMENT TERMINAL 1.0')+line('')+line('C:\\&gt;ACCOUNT')+line('')
+    +'<div id="accIn"><label for="accName">USERNAME: <input id="accName" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></label><label for="accPass">PASSWORD: <input id="accPass" type="password" autocomplete="current-password" enterkeyhint="go"></label>'
+    +line('')+row(1,'data-do="in"','SIGN IN')+row(2,'data-do="new"','MAKE AN ACCOUNT')+row(0,'data-do="back"','CANCEL')+line('')+line('YOUR WEB APPS ACCOUNT WORKS HERE')+'</div>'
+    +'<div id="accOut" hidden>'+line('SIGNED IN AS <span id="accWho"></span>')+line('')+row(1,'data-do="out"','SIGN OUT')+row(0,'data-do="back"','EXIT')+'</div>'+end('accNote');
+  n=0;$('hello').innerHTML=line('REFINEMENT TERMINAL 1.0')+line('')+line('HELLO, <span id="helloWho"></span>')+line('')+line('THIS DEVICE ALREADY HAS SOME SETTINGS SAVED. ADD THEM TO YOUR ACCOUNT?')+line('')
+    +row(1,'data-do="yes"','YES, ADD THEM')+row(2,'data-do="no"','NO, START CLEAN');
+  n=0;const gap=()=>line('');$('credits').innerHTML=line('REFINEMENT TERMINAL 1.0')+gap()+line('C:\\&gt;CREDITS')+gap()+[
+    ['BIRD SIGHTINGS','EBIRD.ORG, CORNELL LAB OF ORNITHOLOGY'],
+    ['WEATHER','OPEN-METEO.COM (CC BY 4.0)'],
+    ['STREET MAP','OPENFREEMAP, OPENMAPTILES, (C) OPENSTREETMAP CONTRIBUTORS'],
+    ['F1 SCHEDULE AND RESULTS','JOLPICA F1'],
+    ['F1 HISTORY','TRACINGINSIGHTS RACEDATA, RESHAPED FOR THIS APP (CC BY-NC-SA 4.0)'],
+    ['CIRCUITS','BACINGER/F1-CIRCUITS, (C) 2019-2025 TOMISLAV BACINGER (MIT)'],
+    ['OLD CIRCUITS','JULESR0Y/F1-CIRCUITS-SVG, RESHAPED (CC BY 4.0)'],
+    ['CIRCUIT ANGLES','FASTF1 AND MULTIVIEWER']].map(([a,b])=>line(a+':')+line(b)+gap()).join('')
+    +line('NOT CONNECTED WITH FORMULA 1 OR EBIRD')+gap()+row(0,'','EXIT');
+}
+function apply(){
+  if(!COLORS[set.COLOR])set.COLOR='BLUE';
+  [glow,tube]=COLORS[set.COLOR];
+  document.documentElement.style.setProperty('--glow',glow);
+  document.documentElement.style.setProperty('--tube',tube);
+  $('tube').classList.toggle('noscan',set.SCAN==='OFF');
+  OPTIONS.forEach((o,i)=>$('value'+i).textContent=set[o.key]);
+  $('valuePlace').textContent=place?.name.toUpperCase()||'NOT SET';$('valueUser').textContent=me?me.username.toUpperCase():'SIGNED OUT';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',tube);keepLit();
+}
+{
+  let n=0;
+  const line=t=>`<p style="--n:${n++}">${t}</p>`,dots='<u aria-hidden="true">'+'.'.repeat(120)+'</u>';
+  const more=(k,at,t,v='')=>`<button ${at} style="--n:${n++}"><span>${k}</span><span>${t}</span>${v&&dots+`<span id="${v}"></span>`}</button>`;
+  $('setup').innerHTML=line('REFINEMENT TERMINAL 1.0')+line('ALL CIRCUITS READY')+line('')+line('C:\\&gt;SETTINGS')+line('')
+    +(DEMO?'':more('A','data-do="account"','ACCOUNT','valueUser'))+more('L','data-do="place"','LOCATION','valuePlace')+(DEMO?'<span id="valueUser" hidden></span>':'')
+    +OPTIONS.map((o,i)=>`<button data-n="${i+1}" style="--n:${n++}"><span>${i+1}</span><span>${o.name}</span>${dots}<span id="value${i}"></span></button>`).join('')
+    +more(OPTIONS.length+1,`data-n="${OPTIONS.length+1}"`,'RESTORE DEFAULTS')+more('C','data-do="credits"','CREDITS')+more(0,'data-n="0"','EXIT')
+    +line('')+line('PICK A LINE TO CHANGE')+line('C:\\&gt;<span id="echo" aria-live="polite"></span><span class="cur"></span>');
+}
+{
+  let n=0;
+  const line=t=>`<p style="--n:${n++}">${t}</p>`,row=(k,id,t)=>`<button id="${id}" style="--n:${n++}"><span>${k}</span><span>${t}</span></button>`;
+  $('edit').innerHTML=line('REFINEMENT TERMINAL 1.0')+line('')+line('C:\\&gt;COUNTDOWN')+line('')
+    +'<label for="eventName">NAME: <input id="eventName" maxlength="40" autocomplete="off" enterkeyhint="next"></label>'
+    +'<label for="eventDate">DATE: <input id="eventDate" type="date"></label>'+line('')
+    +row(1,'saveEvent','SAVE')+row(2,'clearEvent','DELETE COUNTDOWN')+row(0,'leaveEvent','CANCEL')
+    +line('')+line('C:\\&gt;<span id="editNote" aria-live="polite"></span><span class="cur"></span>');
+}
+$('saveEvent').addEventListener('click',saveEvent);
+$('leaveEvent').addEventListener('click',cancelEdit);
+$('clearEvent').addEventListener('click',()=>{event=null;store('countdown');store('countdown-draft');touch();go(backTo)});
+$('editCount').addEventListener('click',()=>{menu(false);edit()});
+$('edit').addEventListener('input',()=>store('countdown-draft',{name:$('eventName').value,date:$('eventDate').value}));
+$('edit').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+  e.preventDefault();if(e.target.id==='eventName'&&!$('eventDate').value)$('eventDate').focus();else saveEvent();
+});
+$('setup').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.do){({account:askAccount,place:askPlace,credits:()=>{page('credits');$('credits').scrollTop=0}})[b.dataset.do]();return}
+  const n=+b.dataset.n;
+  if(!n){go(lastApp);return}
+  const o=OPTIONS[n-1];
+  if(o){set[o.key]=o.values[(o.values.indexOf(set[o.key])+1)%o.values.length];$('echo').textContent=`SET ${o.key}=${set[o.key]}`}
+  else{for(const p of OPTIONS)set[p.key]=p.values[0];$('echo').textContent='DEFAULTS RESTORED'}
+  apply();store('screen-settings',set);touch();
+});
+$('goSetup').addEventListener('click',()=>{
+  go('setup');
+  menu(false);$('corner').focus({focusVisible:false});
+});
+/* ---- accounts: the shared Web Apps sign-in. Everything works signed out and stays on this device;
+   signing in keeps the place, settings, countdown and life list the same everywhere, and turns Birds on. ---- */
+const WA=window.WebApps,SLUG='refinement-terminal';
+let me=null,signedAs='',pushing=0,pulled=0;
+const MINE=['countdown','countdown-draft','weather-city','weather','life-list','screen-settings','birds'];
+const cloud={ // one row per person; with no database (local testing) the row sits in this browser
+  async get(){
+    if(!WA.client)return recall('cloud.'+me.id);
+    const {data,error}=await WA.client.from('terminal_state').select('*').eq('user_id',me.id).maybeSingle();if(error)throw error;return data;
+  },
+  async put(row){
+    if(!WA.client){store('cloud.'+me.id,row);return}
+    const {error}=await WA.client.from('terminal_state').upsert({user_id:me.id,...row,updated_at:new Date().toISOString()});if(error)throw error;
+  }
+};
+const rowNow=()=>({place_name:place?.name??null,lat:place?.lat??null,lng:place?.lon??null,settings:{...set},countdown:event,life_list:[...life]});
+function useRow(r){
+  const p=r.place_name?{name:r.place_name,lat:r.lat,lon:r.lng}:null;
+  if(p?.name!==place?.name||p?.lat!==place?.lat||p?.lon!==place?.lon)setPlace(p,true);
+  for(const o of OPTIONS)if(o.values.includes(r.settings?.[o.key]))set[o.key]=r.settings[o.key];
+  store('screen-settings',set);apply();
+  event=r.countdown?.name&&goodDate(r.countdown.date)?r.countdown:null;store('countdown',event);
+  life=new Set(r.life_list||[]);store('life-list',life.size?[...life]:null);
+}
+function wipe(){ // someone else's things don't stay behind on a shared screen
+  for(const k of MINE)store(k);store('owner');store('dirty');
+  event=null;life=new Set();setPlace(null,true);for(const o of OPTIONS)set[o.key]=o.values[0];apply();
+}
+async function push(){
+  if(!me||recall('owner')!==me.id)return;const stamp=++pushing;
+  try{await cloud.put(rowNow());if(stamp===pushing)store('dirty')}catch{}
+}
+let pushSoon;
+function touch(){if(!me||recall('owner')!==me.id)return;store('dirty',1);pushing++;clearTimeout(pushSoon);pushSoon=setTimeout(push,800)}
+async function pull(){
+  const id=me.id,owner=recall('owner');
+  if(owner===id&&recall('dirty')){await push();if(recall('dirty'))return}
+  const row=await cloud.get();if(me?.id!==id)return;pulled=Date.now();
+  if(owner&&owner!==id)wipe();
+  if(row){useRow(row);store('owner',id)}
+  else if(!owner&&(place||event||life.size||OPTIONS.some(o=>set[o.key]!==o.values[0]))){ask();return}
+  else{store('owner',id);push()}
+  settle();
+}
+function settle(){ // once it is clear whose screen this is
+  if(cur==='count'&&!event)go('dash');else if(cur==='birds'&&!sub)birdList();
+  if(!place&&!sub&&!editing&&cur!=='setup')askPlace();else keepFresh();
+}
+function ask(){page('hello');$('helloWho').textContent=me.username.toUpperCase()}
+async function account(){
+  if(WA.error&&!WA.me)return; // offline: leave everything as it is
+  const now=WA.me?.id||'';if(now===signedAs)return;signedAs=now;me=WA.me;noBirds();apply();
+  if(!me){if(recall('owner'))wipe();if(cur==='birds'&&!sub)birdList();return}
+  const b=recall('birds');if(b&&recall('owner')===me.id&&place?.lat!=null&&b.spot===place.lat.toFixed(2)+','+place.lon.toFixed(2))setBirds(b.data,b.at,true);
+  try{await WA.join(SLUG)}catch{}
+  try{await pull()}catch{keepFresh()}
+}
+function askAccount(){
+  page('account');$('accNote').textContent='';$('accIn').hidden=!!me;$('accOut').hidden=!me;
+  if(me)$('accWho').textContent=me.username.toUpperCase();else{$('accPass').value='';if(matchMedia('(hover:hover)').matches)$('accName').focus()}
+}
+async function signIn(){
+  const u=$('accName').value.trim(),p=$('accPass').value;if(!u||!p){$('accNote').textContent='USERNAME AND PASSWORD NEEDED';return}
+  $('accNote').textContent='CHECKING';
+  try{await WA.signIn(u,p);$('accPass').value='';document.activeElement.blur();if(sub==='account')go(pageFrom)}
+  catch(e){$('accPass').value='';$('accNote').textContent=(e.message||'COULD NOT SIGN IN').toUpperCase()}
+}
+$('account').addEventListener('click',async e=>{
+  const k=e.target.closest('button')?.dataset.do;
+  if(k==='in')signIn();else if(k==='new')location.href='../#account';
+  else if(k==='out'){await push();await WA.signOut();go('dash')}
+  else if(k==='back')go(pageFrom);
+});
+$('account').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();if(e.target.id==='accName')$('accPass').focus();else signIn()});
+$('hello').addEventListener('click',e=>{
+  const k=e.target.closest('button')?.dataset.do;if(!k||!me)return;
+  if(k==='no')wipe();store('owner',me.id);store('dirty',1);push();go(pageFrom==='hello'?'dash':pageFrom);settle();
+});
+$('credits').addEventListener('click',e=>{if(e.target.closest('button'))go(pageFrom)});
+
+/* ---- the one location, shared by Weather and Birds ---- */
+const round2=v=>Math.round(v*100)/100; // about half a mile: close enough for both, and no exact address is kept
+function setPlace(p,quiet){
+  place=p;here=null;store('weather-city',p);store('weather');store('birds');sky={at:0,data:SAMPLE,live:false};skyNote='';tried.weather=0;noBirds();apply();
+  if(!quiet)touch();
+}
+function askPlace(){page('city');$('cityName').value=place?.name||'';$('cityNote').textContent='';if(matchMedia('(hover:hover)').matches)$('cityName').focus()}
+function placed(p){setPlace(p);$('cityName').blur();go(pageFrom)}
+async function saveCity(){
+  const name=$('cityName').value.trim();if(!name){$('cityNote').textContent='TOWN OR ZIP CODE NEEDED';return}
+  if(place&&name.toLowerCase()===place.name.toLowerCase()){go(pageFrom);return}
+  if(DEMO){placed({name});return}
+  $('cityNote').textContent='LOOKING UP';
+  try{
+    const l=(await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&name='+encodeURIComponent(name))).results||[],f=/^\d{5}$/.test(name)&&l.find(x=>x.country_code==='US')||l[0];
+    if(sub!=='city')return;
+    if(!f){$('cityNote').textContent='NO PLACE BY THAT NAME';return}
+    placed({name:f.name,lat:round2(f.latitude),lon:round2(f.longitude)});
+  }catch{if(sub==='city')$('cityNote').textContent='CAN\'T LOOK IT UP RIGHT NOW. TRY AGAIN'}
+}
+const locate=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok({lat:round2(p.coords.latitude),lng:round2(p.coords.longitude)}),no,{timeout:15000,maximumAge:6e5}):no());
+async function useMine(){
+  $('cityNote').textContent='FINDING YOU';
+  try{const p=await locate(),name=await Promise.race([townAt(p).catch(()=>''),new Promise(r=>setTimeout(r,6000,''))]);if(sub==='city')placed({name:name||'My Location',lat:p.lat,lon:p.lng})}
+  catch{if(sub==='city')$('cityNote').textContent='LOCATION IS OFF. TYPE A TOWN INSTEAD'}
+}
+$('saveCity').addEventListener('click',saveCity);
+$('mineCity').addEventListener('click',useMine);
+$('leaveCity').addEventListener('click',()=>go(pageFrom==='weather'&&!place&&!DEMO?'dash':pageFrom));
+$('cityName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveCity()}});
+$('hereBtn').addEventListener('click',async()=>{ // look around where you are, without changing the saved place
+  if(here){here=null;noBirds();keepFresh();birdList();return}
+  $('hereBtn').textContent='FINDING YOU';
+  try{here=await locate();noBirds();keepFresh();birdList()}catch{$('hereBtn').textContent='LOCATION IS OFF';setTimeout(hereUI,2500)}
+});
+function hereUI(){$('hereBtn').textContent=here?'BACK TO '+(place?.name||'SAVED PLACE').toUpperCase():'WHERE I AM NOW'}
+
+/* ---- desk use: keep the screen lit, and bring on the screen saver after a quiet spell ---- */
+let lit=null,litTry=false,quiet=Date.now();
+async function keepLit(){
+  const want=on&&set.AWAKE==='ON'&&document.visibilityState==='visible';
+  if(!want){lit?.release().catch(()=>{});lit=null;return}
+  if(lit||litTry||!navigator.wakeLock)return;litTry=true;
+  try{lit=await navigator.wakeLock.request('screen');lit.addEventListener('release',()=>lit=null)}catch{}
+  litTry=false;
+}
+document.addEventListener('visibilitychange',()=>{
+  keepLit();if(document.visibilityState!=='visible'){if(me&&recall('dirty'))push();return}
+  quiet=Date.now();keepFresh();if(me&&Date.now()-pulled>3e5&&!sub&&!editing&&!setup)pull().catch(()=>{});
+});
+addEventListener('online',()=>{if(me&&recall('dirty'))push();keepFresh()});
+for(const n of ['pointerdown','pointermove','keydown','wheel'])addEventListener(n,()=>{quiet=Date.now();if(n==='pointerdown')keepLit()},{capture:true,passive:true});
+setInterval(()=>{
+  const wait=parseInt(set.AUTOSAVE)*6e4;
+  if(wait&&on&&!booting&&!sub&&!editing&&!setup&&cur!=='saver'&&$('menu').hidden&&Date.now()-quiet>wait)go('saver');
+},5000);
+// startup text: each step is [pause before it in ms, what it does]
+function boot(){
+  if(set.STARTUP==='OFF'||still.matches)return;
+  const run=booting=Date.now(),box=$('boot');
+  box.textContent='';$('tube').classList.add('booting');
+  let p;const line=t=>{p=document.createElement('p');p.textContent=t;box.append(p)};
+  const check=(a,b)=>[[170,()=>line(a.padEnd(17,'.'))],[200,()=>p.textContent+=' '+b]];
+  // really try each service now, and report what came back; the line fills in late if the answer is slow
+  tried.f1=Date.now();if(place)tried.weather=Date.now();
+  const links=[['F1 API',loadF1()],['WEATHER API',place?loadSky():getJSON('https://geocoding-api.open-meteo.com/v1/search?name=London&count=1')]]
+    .map(([name,job])=>({name,done:job.then(()=>'ONLINE',()=>'OFFLINE')}));
+  const link=l=>[[170,()=>line(l.name.padEnd(17,'.'))],[260,()=>{const at=p;l.done.then(v=>at.textContent+=' '+v)}]];
+  const steps=[[350,()=>line('REFINEMENT TERMINAL 1.0')],[250,()=>line('')],[150,()=>line('MEMORY TEST 0K')]];
+  for(let k=64;k<=640;k+=64)steps.push([55,()=>p.textContent=`MEMORY TEST ${k}K`]);
+  steps.push([200,()=>p.textContent+=' OK'],...check('DISPLAY','OK'),...check('CIRCUITS','OK'),...check('CLOCK',clockOf(new Date())),...links.flatMap(link),
+    [300,()=>line('')],[100,()=>line('READY')],[350,()=>line('C:\\>')]);
+  const word=(APPS[lastApp]?.name||lastApp).toUpperCase();
+  for(const c of word)steps.push([75,()=>p.textContent+=c]);
+  steps.push([500,endBoot]);
+  let i=0;
+  const next=()=>{if(booting!==run)return;steps[i][1]();if(++i<steps.length&&booting===run)setTimeout(next,steps[i][0])};
+  setTimeout(next,steps[0][0]);
+}
+function endBoot(){booting=0;$('tube').classList.remove('booting')}
+function power(v){
+  on=v;drawing=false;menu(false);keepLit();
+  $('tube').classList.toggle('off',!on);$('pic').inert=!on;$('corner').setAttribute('aria-label',on?'Menu':'Turn on');
+}
+$('corner').addEventListener('click',()=>{if(!on){if(setup)go(lastApp);power(true);boot()}else menu($('menu').hidden)});
+$('shut').addEventListener('click',()=>{power(false);$('corner').focus({focusVisible:false})});
+$('reset').addEventListener('click',()=>{
+  if(!$('reset').className){$('reset').className='sure';$('resetText').textContent='Are you sure?';return} // second press resets
+  keep();boxes=[[],[],[],[]];fly=[];until.fill(-9);clearSel();
+  digits.clear();for(const q of cells){digits.set(q.k,rnd());q.wait=0;if(!still.matches)q.s=0}
+  menu(false);show();say('File reset');$('corner').focus({focusVisible:false});
+});
+addEventListener('pointerdown',e=>{ // a press anywhere else just closes the menu
+  swallow=false;
+  if(booting){endBoot();swallow=true;e.stopPropagation();return} // any press skips the startup text
+  if(cur==='saver'&&on){go(lastApp);swallow=true;e.stopPropagation();return} // any press ends the screen saver
+  if($('menu').hidden||e.target.closest('#menu,#corner'))return;
+  menu(false);swallow=true;e.stopPropagation();
+},true);
+addEventListener('click',e=>{if(swallow&&!e.target.closest('#menu,#corner')){swallow=false;e.stopPropagation()}},true);
+try{
+  const o=JSON.parse(localStorage.getItem('rt.number-boxes'));
+  if(o&&o.b.length===4){boxes=o.b.map(b=>b.map(Number));for(const [k,v] of o.d)digits.set(k,v===''?'':Number(v))}
+}catch{}
+layout();show();
+let mode='';try{mode=localStorage.getItem('rt.screen-mode')}catch{}
+{
+  const v=recall('countdown'),d=recall('countdown-draft');
+  if(v&&v.name&&goodDate(v.date))event={name:String(v.name),date:v.date};
+  const a=recall('f1'),b=recall('weather'),c=recall('weather-city');
+  if(a?.live&&a.races[0]?.sessions&&upcoming(a.races).length)f1=a;
+  if(c?.name&&(c.lat!=null||DEMO))place=c;
+  if(DEMO){Object.assign(BIRDS,DEMO.birds(placeBird));BIRDS.all=BIRDS.rare}
+  if(place&&b?.live&&b.data?.daily)sky=b;
+  go((APPS[mode]&&!['setup','saver','count'].includes(mode))||mode==='count'&&(event||d)?mode:'dash');
+  if(count&&d)edit({name:String(d.name||''),date:goodDate(d.date)?d.date:''}); // pick up where typing stopped
+}
+try{const v=JSON.parse(localStorage.getItem('rt.screen-settings'));for(const o of OPTIONS)if(o.values.includes(v?.[o.key]))set[o.key]=v[o.key]}catch{}
+apply();boot();
+if(WA&&!DEMO){WA.onChange(account);WA.ready.then(account)}
+const ro=new ResizeObserver(layout);ro.observe(cv);ro.observe($('dock'));
+for(const w of [400,700])document.fonts?.load(w+' 22px "Open Sans"').catch(()=>{});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
