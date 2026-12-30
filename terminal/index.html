@@ -57,11 +57,11 @@ button{cursor:pointer}
 .off #corner .on{display:block}.off #corner .bars{display:none}
 #menu{position:absolute;right:max(3%,12px);background:var(--tube);border:3px solid var(--glow);box-shadow:0 0 8px color-mix(in srgb,var(--glow) 45%,#0000);display:grid}
 #menu[hidden],.away .file-only,#tube:not(.count) .count-only,#tube:not(.f1) .f1-only,#tube:not(.weather) .weather-only,#tube:not(.birds) .birds-only{display:none!important}
-.away #dock,.setup canvas,.account canvas,.hello canvas,.credits canvas,.nobirds canvas,.birds:not(.radar) canvas,.results:not(.podium) canvas,.saver #corner,.editing canvas,.city canvas,.season canvas{visibility:hidden}
+.away #dock,.setup canvas,.account canvas,.hello canvas,.credits canvas,.apps canvas,.nobirds canvas,.birds:not(.radar) canvas,.parks canvas,.results:not(.podium) canvas,.saver #corner,.editing canvas,.city canvas,.season canvas{visibility:hidden}
 .noscan::before{display:none}
 .page{display:none;position:absolute;inset:0;overflow-y:auto;padding:clamp(18px,4.5vw,52px);font:400 clamp(23px,3.3vw,36px)/1.25 VT323,"Courier New",monospace;color:var(--glow);text-shadow:0 0 6px color-mix(in srgb,var(--glow) 55%,#0000)}
-#tube.setup #setup,#tube.editing #edit,#tube.city #city,#tube.account #account,#tube.hello #hello,#tube.credits #credits,#tube.season #season,#tube.birds:not(.radar) #birds,#tube.results:not(.podium) #results{display:block}
-#tube:is(.city,.account,.hello,.credits) :is(#setup,#birds,#results,#season){display:none!important}#tube:is(.city,.account,.hello,.credits) :is(#nav,#steps,#years,#zoom,#hereBtn){display:none!important}
+#tube.setup #setup,#tube.editing #edit,#tube.city #city,#tube.account #account,#tube.hello #hello,#tube.credits #credits,#tube.apps #apps,#tube.season #season,#tube.birds:not(.radar) #birds,#tube.parks #parks,#tube.results:not(.podium) #results{display:block}
+#tube:is(.city,.account,.hello,.credits,.apps) :is(#setup,#birds,#parks,#results,#season){display:none!important}#tube:is(.city,.account,.hello,.credits,.apps) :is(#nav,#steps,#years,#zoom,#hereBtn){display:none!important}
 #tube .page [hidden]{display:none!important}#tube .page.wrap p{max-width:34em}.form #accName,.form #accPass{text-transform:none}
 #hereBtn{display:none;position:absolute;height:44px;padding:0 12px;border:2px solid var(--glow);background:var(--tube);color:var(--glow);font:700 13px "Open Sans",Verdana,sans-serif}.birds.radar:not(.booting) #hereBtn{display:block}#hereBtn:focus-visible{outline:2px solid #fff}
 .new{display:inline-block;font-style:normal;margin-right:.45em;padding:0 .3em;background:var(--glow);color:var(--tube);text-shadow:none;font-weight:400}
@@ -73,7 +73,7 @@ button{cursor:pointer}
 .list .race:focus-visible{outline:2px solid #fff}
 @media(hover:hover){.list .race:hover{background:var(--glow);color:var(--tube);opacity:1;text-shadow:none}}
 #nav{display:none;position:absolute;right:calc(max(3% - 10px,3px) + 50px);gap:2px}
-.f1 #nav,.birds #nav,.results:not(.gate) #nav,.f1:not(.season) #steps,.podium #steps{display:flex}
+.f1 #nav,.birds #nav,.parks #nav,.results:not(.gate) #nav,.f1:not(.season) #steps,.podium #steps{display:flex}
 @media(min-width:520px) and (max-height:820px){#tube #setup{padding-block:20px}#tube #setup p:empty{min-height:0;height:.35em}} /* keep EXIT in view on an iPad on its side */
 #zoom{display:none;position:absolute}.birds.radar #zoom{display:grid;background:var(--tube);border:2px solid var(--glow)}#tube.booting #zoom,#tube.setup #zoom{display:none}#zoom button{opacity:1}
 #navMap{display:none!important}.birds #navMap{display:grid!important}
@@ -104,6 +104,8 @@ button{cursor:pointer}
 #tube .list .race.bird{grid-template-columns:minmax(0,1fr) auto;gap:0 .6em;padding-block:5px;cursor:default}
 .list .bird small{grid-column:1/-1;font-size:.72em;opacity:.7;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1em 2.5em;max-width:44em}
+#tube .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,9.5em),1fr));max-width:44em;margin-bottom:.4em}#tube .tabs button{width:auto;margin:0;justify-content:center;font-size:.86em;padding:0 .2em}#tube .tabs [aria-current=true]{background:var(--glow);color:var(--tube);text-shadow:none}
+#credits a{color:inherit}#tube #parks .race{max-width:none}@media(min-width:900px){#tube #parks .race{max-width:34em}}
 .dash canvas{cursor:pointer}
 .form label{display:flex;align-items:center;gap:.5em;max-width:34em;min-height:52px}
 .form input{flex:1;min-width:0;height:44px;padding:0 .2em;border:0;border-bottom:3px solid var(--glow);border-radius:0;background:none;color:inherit;font:inherit;text-shadow:inherit;text-transform:uppercase;outline:0;color-scheme:dark;-webkit-appearance:none;appearance:none}
@@ -112,7 +114,7 @@ button{cursor:pointer}
 .clock canvas{cursor:default}
 #menu button{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 20px 0 14px;border:0;background:none;color:var(--glow);font:700 19px/1.2 "Open Sans",Verdana,sans-serif;text-align:left;white-space:nowrap}
 #menu{max-height:calc(100% - 76px);overflow-y:auto}
-#menu div{display:grid}
+#menu div{display:grid}#menu #menuApps [hidden]{display:none}
 #menu #menuApps{grid-template-columns:1fr 1fr;border-top:5px solid color-mix(in srgb,var(--tube) 30%,#000)}
 #menu #menuApps button{min-height:46px;gap:9px;padding:0 12px 0 14px;font-size:16px}
 #menu #menuApps svg{width:22px;fill:currentColor;stroke:none;shape-rendering:crispEdges}
@@ -135,9 +137,11 @@ button{cursor:pointer}
     <div id="city" class="page form over" role="region" aria-label="Location"></div>
     <div id="account" class="page form over" role="region" aria-label="Account"></div>
     <div id="hello" class="page wrap over" role="region" aria-label="Bring in what is on this device"></div>
+    <div id="apps" class="page over" role="region" aria-label="Apps"></div>
     <div id="credits" class="page wrap over" role="region" aria-label="Credits"></div>
     <div id="results" class="page list" role="region" aria-label="F1 Results"></div>
     <div id="birds" class="page list" role="region" aria-label="Birds"></div>
+    <div id="parks" class="page list" role="region" aria-label="Wait times"></div>
     <input id="lifeFile" type="file" accept=".csv,text/csv" hidden>
     <div id="season" class="page list" role="region" aria-label="Formula 1 season"></div>
     <div id="edit" class="page form" role="region" aria-label="Edit countdown"></div>
@@ -222,13 +226,15 @@ const OPTIONS=[
   {key:'TEMP',name:'TEMPERATURE',values:['FAHRENHEIT','CELSIUS']},
   {key:'F1LOCAL',name:'F1 LOCAL TIME',values:['ON','OFF']},
   {key:'BIRDAREA',name:'BIRD ALERTS',values:['10 MILES','20 MILES','30 MILES','OFF','5 MILES']}, // eBird looks no further than about 31 miles
-  {key:'BIRDTIME',name:'SEEN WITHIN',values:['3 DAYS','7 DAYS','1 DAY']},
-  {key:'SAVER',name:'SCREEN SAVER',values:['MIX','CIRCUITS','STARS','BIRDS']},
+  {key:'BIRDTIME',name:'BIRD RANGE',values:['3 DAYS','7 DAYS','1 DAY']},
+  {key:'SAVER',name:'SCREEN SAVER',values:['RANDOM','CIRCUITS','STARS','BIRDS']},
   {key:'AUTOSAVE',name:'SAVER STARTS',values:['OFF','5 MINUTES','15 MINUTES','30 MINUTES']}, // off: only when picked from the menu
   {key:'AWAKE',name:'KEEP SCREEN ON',values:['ON','OFF']},
   {key:'STARTUP',name:'STARTUP TEXT',values:['ON','OFF']}
 ];
 const set=Object.fromEntries(OPTIONS.map(o=>[o.key,o.values[0]]));
+set.OFF=[]; // apps turned off in Settings: gone from the menu and the Dashboard, and not asked for online
+const isOn=k=>!set.OFF.includes(k),offList=l=>Array.isArray(l)?l.filter(k=>APPS[k]&&!ALWAYS.includes(k)):[],ALWAYS=['dash','setup'];
 const $=i=>document.getElementById(i),S=SETTINGS,cv=$('grid'),cx=cv.getContext('2d');
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const rnd=()=>Math.floor(Math.random()*10);
@@ -248,7 +254,7 @@ function layout(){
   for(const e of $('boxes').children)e.style.height=boxH+5+barH+'px';
   const foot=$('dock').offsetHeight,mx=4,bow=W*S.bow+3;
   headH=W<520||H<520?38:52;top=headH+(W<520||H<520?32:40);
-  const cy=12+headH/2-22-bend(W*.96);$('corner').style.top=cy+'px';$('menu').style.top=cy+48+'px';$('nav').style.top=$('years').style.top=cy+'px';for(const k of ['season','results','birds'])$(k).style.top=cy+50+'px';
+  const cy=12+headH/2-22-bend(W*.96);$('corner').style.top=cy+'px';$('menu').style.top=cy+48+'px';$('nav').style.top=$('years').style.top=cy+'px';for(const k of ['season','results','birds','parks'])$(k).style.top=cy+50+'px';
   bottom=H-foot-S.line;
   const y0=top+S.gap+bow+8,y1=bottom-S.gap-bow-6;
   cols=Math.max(3,Math.floor((W-mx*2)/cell));
@@ -672,7 +678,7 @@ function seasonList(){ // the whole calendar as a DOS listing; text only, since 
     e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();k.stopPropagation();open()}});
     if(r===next)mark=e;
   }
-  add('');add('',['span','TAP A RACE TO OPEN IT']);add('',['span','* SPRINT. '+(set.F1LOCAL==='OFF'?'TRACK TIME':'YOUR LOCAL TIME')]);add('',['span',f1.live?'SOURCE: JOLPICA F1':'SOURCE: SAVED 2027 SCHEDULE']);
+  add('');add('',['span','TAP A RACE TO OPEN IT']);add('',['span','* SPRINT. '+(set.F1LOCAL==='OFF'?'TRACK TIME':'YOUR LOCAL TIME')]);if(!f1.live)add('',['span','SAVED 2027 SCHEDULE']);
   if(mark&&next.round>6)mark.scrollIntoView({block:'center'});
 }
 
@@ -708,7 +714,7 @@ function icon(k,x,y,size){
   (ICONS[k]||APPS[k].icon).split(' ').forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')cx.fillRect(x+i*p,y+j*p,p+.4,p+.4)}));
 }
 function weatherDraw(t){
-  if(place&&!sky.live&&!DEMO){bigDraw(t,place.name,'...','',[tried.weather&&Date.now()-tried.weather>15e3?'Can\'t reach the weather service. Trying again soon':'Waiting for Open-Meteo.com']);return}
+  if(place&&!sky.live&&!DEMO){bigDraw(t,place.name,'...','',[tried.weather&&Date.now()-tried.weather>15e3?'Can\'t reach the weather service. Trying again soon':'Getting the weather']);return}
   now=t;cx.clearRect(0,0,W,H);
   const {current:c,daily:d}=sky.data,F=set.TEMP==='FAHRENHEIT',deg=v=>Math.round(F?v:(v-32)/1.8)+'°';
   const wind=Math.round(F?c.wind_speed_10m:c.wind_speed_10m*1.609)+(F?' MPH':' KM/H');
@@ -741,7 +747,7 @@ function weatherDraw(t){
     cx.shadowBlur=0;cx.globalAlpha=.75;cx.fillText((d.precipitation_probability_max[i]??0)+'%',x,line+strip*.9);cx.globalAlpha=1;
   }
   cx.shadowBlur=0;cx.globalAlpha=.7;cx.font=bold(sky.live?12:15);
-  const note=(skyNote||(sky.live?`Open-Meteo.com  ${Date.now()-sky.at>36e5?'Last update':'Updated'} ${clockOf(new Date(sky.at))}`:'Sample data, not live')).toUpperCase();
+  const note=(skyNote||(sky.live?`${Date.now()-sky.at>36e5?'Last update':'Updated'} ${clockOf(new Date(sky.at))}`:'Sample data, not live')).toUpperCase();
   cx.fillText(note,W/2,foot-2);cx.globalAlpha=1;
   announce(`${city}: ${temp}, ${word}. ${note}`);
 }
@@ -755,6 +761,7 @@ const APPS={
   results:{name:'F1 Results',exe:'F1RSLTS',about:'WINNERS AND STANDINGS',icon:'.....##..... ....###..... .....##..... .....##..... ....####.... ....#..#.... #####..#.... #...#..#.... #...#..##### #...#..#...# #...#..#...# ############'},
   weather:{name:'Weather',exe:'WEATHER',about:'NOW AND FIVE DAYS',icon:'...#........ .#.#.#...... ..###....... #####.###... ..###....#.. .#.#......#. ..#........# ..#........# ...########. ............ ..#..#..#... .#..#..#....'},
   birds:{name:'Birds',exe:'BIRDS',about:'RARITIES AND LIFERS NEARBY',icon:'............ ...###...... ..#...#..... ###.#.#..... ..#...##.... ..#.....##.. ..#..##...## ..#...###..# ...#......#. ....#####... .....#.#.... ....##.##...'},
+  parks:{name:'Wait Times',exe:'WAITS',about:'DISNEY WORLD, RIDE BY RIDE',icon:'....####.... ..##.##.##.. .#...##...#. .##..##..##. #..#.##.#..# ############ #..#.##.#..# .##..##..##. .#...##...#. ..########.. ...##..##... ..##....##..'},
   saver:{name:'Screen Saver',exe:'SAVER',about:'TAP TO WAKE',icon:'############ #..........# #..#.......# #.......#..# #..........# #....#.....# #.........## #..#.......# ############ .....##..... ...######... ............'},
   setup:{name:'Settings',exe:'SETTINGS',about:'COLOR, CLOCK, SAVER',icon:'............ ...##....... ############ ...##....... ............ .......##... ############ .......##... ............ ..##........ ############ ..##........'}
 };
@@ -790,7 +797,7 @@ function dashDraw(t){
   };
   const c=sky.data.current,day=sky.data.daily,F=set.TEMP==='FAHRENHEIT',deg=v=>Math.round(F?v:(v-32)/1.8)+'°';
   const at=shown(),race=at.home<0?null:f1.races[at.home],zone=race&&zoneOf(race),nx=race?.sessions.find(s=>s.at+(s.name==='Race'?RACE:36e5)>f1Now());
-  const left=event?daysTo(event.date):-1,near=rareNear();
+  const left=event&&isOn('count')?daysTo(event.date):-1,near=isOn('birds')?rareNear():[];
   const wait=left<0?'':left?left+(left===1?' DAY':' DAYS'):'TODAY',status=race?statusOf(race,zone).replace(/^IN /,''):'DONE';
   const time=(x,y,w,hh)=>tile('clock','CLOCK',x,y,w,hh,clockOf(d),[]);
   const weather=(x,y,w,hh)=>!sky.live&&!DEMO?tile('weather','WEATHER',x,y,w,hh,place?'...':'SET LOCATION',[place?place.name.toUpperCase():'TAP TO CHOOSE A TOWN']):tile('weather','WEATHER'+(sky.live?'':' (SAMPLE)'),x,y,w,hh,deg(c.temperature_2m),
@@ -823,11 +830,16 @@ function dashDraw(t){
   };
   const bar=near.length?Math.max(46,Math.min(72,H*.085)):0,room=h-(bar?bar+gap:0);
   const stack=(x,w,list,high)=>{let y=y0;const sum=list.reduce((a,l)=>a+l[1],0),free=high-gap*(list.length-1);for(const [f,k] of list){const hh=free*k/sum;f(x,y,w,hh);y+=hh+gap}};
-  if(tall)stack(pad,full,[[time,1],[weather,1],[next,1.45],...(wait?[[count,.72]]:[])],room);
-  else{const w=(full-gap)/2;stack(pad,w,[[time,1],[weather,1],...(wait?[[count,.72]]:[])],room);stack(pad+w+gap,w,[[next,1]],room)}
+  const few=[...(isOn('clock')?[[time,1]]:[]),...(isOn('weather')?[[weather,1]]:[]),...(wait?[[count,.72]]:[])],races=isOn('f1')?[[next,1.45]]:[];
+  if(tall)stack(pad,full,wait?[...few.slice(0,-1),...races,few.at(-1)]:[...few,...races],room);
+  else{ // two columns: the race on the right, or the others shared out when it is off
+    const cut=races.length?few.length:Math.ceil(few.length/2),a=few.slice(0,cut),b=races.length?races:few.slice(cut),w=a.length&&b.length?(full-gap)/2:full;
+    stack(pad,w,a,room);stack(a.length?pad+w+gap:pad,w,b,room);
+  }
+  if(!tiles.length&&!bar){cx.globalAlpha=.7;fit('TURN APPS ON IN SETTINGS',22,full);cx.fillText('TURN APPS ON IN SETTINGS',pad,y0+room/2);cx.globalAlpha=1}
   if(bar)alert_(pad,y0+room+gap,full,bar);
   cx.textAlign='center';
-  announce(`Dashboard. ${clockOf(d)}. ${sky.live||DEMO?deg(c.temperature_2m):place?'Weather loading':'No location set'}. Next race ${race?race.name+', ':''}${status}.${wait?` ${event.name}, ${wait}.`:''}${near.length?` Rare bird nearby${isNew(near[0])?', new for you':''}${BIRDS.live?'':', sample'}: ${near[0].name}, ${near[0].mi} miles.`:''}`);
+  announce(`Dashboard.${isOn('clock')?` ${clockOf(d)}.`:''}${isOn('weather')?` ${sky.live||DEMO?deg(c.temperature_2m):place?'Weather loading':'No location set'}.`:''}${isOn('f1')?` Next race ${race?race.name+', ':''}${status}.`:''}${wait?` ${event.name}, ${wait}.`:''}${near.length?` Rare bird nearby${isNew(near[0])?', new for you':''}${BIRDS.live?'':', sample'}: ${near[0].name}, ${near[0].mi} miles.`:''}`);
 }
 // a rare bird raises the alert when it was seen close enough and lately enough for Settings; OFF never matches
 const rareNear=()=>once(BIRDS.all.filter(b=>!here&&b.mi<=parseInt(set.BIRDAREA)&&b.hours<=parseInt(set.BIRDTIME)*24).sort((a,b)=>isNew(b)-isNew(a)||a.hours-b.hours));
@@ -962,7 +974,7 @@ function resShow(v){
     box.append(two);
   }
   say('');if(!res.teams.length&&v!=='list')say('NO TEAM TITLE BEFORE 1958');
-  say(res.live?'SOURCE: JOLPICA F1':hist?'SOURCE: TRACINGINSIGHTS RACEDATA':`SOURCE: SAVED ${res.year} RESULTS`);
+  if(!res.live&&!hist)say(`SAVED ${res.year} RESULTS`);
 }
 function resultDraw(t){ // a finished race: its podium beside the circuit
   now=t;cx.clearRect(0,0,W,H);
@@ -1076,7 +1088,7 @@ function radarDraw(t){ // you are the centre and north is up; a bird sits at its
     cx.fillStyle=glow;
   });
   cx.shadowBlur=0;cx.globalAlpha=.75;cx.font=bold(13);cx.textAlign='left';
-  const p=list[birdPick];cx.fillText(tall&&p?`${p.where}, ${p.hours<24?p.hours+' HR AGO':Math.round(p.hours/24)+' DAYS AGO'}   ${BIRDS.live?'':'SAMPLE DATA'}`:BIRDS.live?'EBIRD.ORG  MAP NOT AVAILABLE RIGHT NOW':'SAMPLE DATA, NOT REAL SIGHTINGS',pad,H-15);
+  const p=list[birdPick];cx.fillText(tall&&p?`${p.where}, ${p.hours<24?p.hours+' HR AGO':Math.round(p.hours/24)+' DAYS AGO'}   ${BIRDS.live?'':'SAMPLE DATA'}`:BIRDS.live?'MAP NOT AVAILABLE RIGHT NOW':'SAMPLE DATA, NOT REAL SIGHTINGS',pad,H-15);
   cx.globalAlpha=1;cx.textAlign='center';
   announce('Bird map. '+list.map((b,i)=>`${i+1}, ${b.name}, ${b.mi} miles ${compass(b.deg)}`).join('. '));
 }
@@ -1247,7 +1259,10 @@ function streetDraw(t){
     if(on){cx.strokeStyle=glow;cx.lineWidth=2.5;cx.strokeRect(x-16.5,y-16.5,33,33)}
     cx.fillStyle=tube;cx.font=bold(15);cx.textAlign='center';cx.fillText(String(i+1),x,y+1);
   }
-  const credit=DEMO?'(C) OPENSTREETMAP CONTRIBUTORS':'OPENFREEMAP (C) OPENMAPTILES (C) OPENSTREETMAP';cx.font=bold(b.w<500?9:10);const cw=Math.min(b.w,cx.measureText(credit).width+10);cx.globalAlpha=.85;cx.fillStyle=tube;cx.fillRect(b.x,b.y+b.h-18,cw,18);cx.fillStyle=glow;cx.textAlign='left';cx.fillText(credit,b.x+5,b.y+b.h-8);
+  { // these stay on the map; every other credit is in Settings, Credits
+    const credit=(DEMO?'':'EBIRD.ORG   OPENFREEMAP   (C) OPENMAPTILES   ')+'(C) OPENSTREETMAP';fit(credit,11,b.w-10);const cw=cx.measureText(credit).width+10;
+    cx.globalAlpha=.85;cx.fillStyle=tube;cx.fillRect(b.x,b.y+b.h-20,cw,20);cx.globalAlpha=1;cx.fillStyle=glow;cx.textAlign='left';cx.fillText(credit,b.x+5,b.y+b.h-9);
+  }
   cx.restore();cx.globalAlpha=1;cx.strokeStyle=cx.fillStyle=glow;cx.shadowBlur=3;cx.lineWidth=3;cx.strokeRect(b.x,b.y,b.w,b.h);
   const kx=tall?pad:b.x+b.w+pad,ky=tall?b.y+b.h+8:top,fs=Math.min(tall?17:21,row*.54);
   list.forEach((p,i)=>{
@@ -1257,7 +1272,7 @@ function streetDraw(t){
     cx.textAlign='left';const nm=`${i+1}  ${p.name.toUpperCase()}`,fresh=birdTab==='rare'&&isNew(p),nh=fs*1.05,nw=fresh?nh*2.6:0;fit(nm,fs,kw-dw-22-nw);cx.fillText(nm,kx+6,ty);if(fresh)tag(kx+14+cx.measureText(nm).width,ty,nh,on?tube:glow,on?glow:tube);
     if(two){cx.globalAlpha=.75;const l=`${p.where}   ${ago(p.hours)}`;fit(l,Math.max(12,fs*.62),kw-12);cx.fillText(l,kx+6,y+row*.74);cx.globalAlpha=1}
   });
-  cx.shadowBlur=0;cx.fillStyle=glow;cx.globalAlpha=.8;const p=list[birdPick],line=tall&&p?`${p.where}, ${ago(p.hours)}`:(DEMO?'EXAMPLE: CHICAGO, NOT REAL SIGHTINGS':birdBusy?'ASKING EBIRD':birdFault||`EBIRD.ORG, UPDATED ${clockOf(new Date(BIRDS.at))}`+(birdsNow().length>list.length?`   ${birdTab==='rare'?'LATEST':'NEAREST'} ${list.length} OF ${birdsNow().length}`:''));fit(line,13,W-pad*2);cx.fillText(line,pad,H-14);
+  cx.shadowBlur=0;cx.fillStyle=glow;cx.globalAlpha=.8;const p=list[birdPick],line=tall&&p?`${p.where}, ${ago(p.hours)}`:(DEMO?'EXAMPLE: CHICAGO, NOT REAL SIGHTINGS':birdBusy?'ASKING EBIRD':birdFault||`UPDATED ${clockOf(new Date(BIRDS.at))}`+(birdsNow().length>list.length?`   ${birdTab==='rare'?'LATEST':'NEAREST'} ${list.length} OF ${birdsNow().length}`:''));fit(line,13,W-pad*2);cx.fillText(line,pad,H-14);
   cx.globalAlpha=1;cx.textAlign='center';
   announce((DEMO?'Bird map, example area Chicago, not real sightings. ':'Bird map. ')+list.map((p,i)=>`${i+1}, ${p.name}, ${p.where}, ${p.mi} miles ${compass(p.deg)}`).join('. '));
 }
@@ -1305,7 +1320,6 @@ function birdList(note){
   say(life.size?`LIFE LIST: ${life.count||new Set([...life].filter(x=>x.startsWith('#'))).size||''} SPECIES`.replace('  ',' '):'NO LIFE LIST YET. IMPORT IT FROM THE MENU');
   if(life.size&&birdTab==='rare')say('NEW: NOT ON YOUR LIFE LIST');
   say(DEMO?'EXAMPLE: CHICAGO, NOT REAL SIGHTINGS':`${MILES} MILES AROUND ${here?'WHERE YOU ARE':place.name.toUpperCase()}, LAST 7 DAYS`);
-  if(!DEMO){say('');const a=el('a','','DATA FROM EBIRD.ORG');a.href='https://ebird.org';a.target='_blank';a.rel='noopener';a.style.cssText='color:inherit;display:inline-block;padding:10px 0';box.append(a)}
 }
 function readCSV(text){ // rows of cells, allowing quoted commas and line breaks
   const rows=[[]];let cell='',q=false;
@@ -1338,17 +1352,65 @@ $('lifeFile').addEventListener('change',async e=>{ // eBird's own download; it i
   birdList(note);
 });
 
+/* ---- wait times: the four Walt Disney World parks, from ThemeParks.wiki. No key needed; their lists change every few minutes,
+   so one park is asked for at most every five. Their terms ask for a credit with a link. ---- */
+const PARKS=[['MAGIC KINGDOM','75ea578a-adc8-4116-a54d-dccb60765ef9'],['EPCOT','47f90d2c-e191-4239-a466-5892ef59a88b'],['HOLLYWOOD STUDIOS','288747d1-8b4f-4a64-867e-ea7c9b27bad8'],['ANIMAL KINGDOM','1c84a229-8862-4648-9c71-378ddd2c7693']];
+const PARK_TIME='America/New_York',waits={};let parkAt=Math.min(3,Math.max(0,recall('park')|0)),parkSort='wait';
+const parkDay=d=>d.toLocaleDateString('en-CA',{timeZone:PARK_TIME});
+async function loadPark(){
+  const k=parkAt,id=PARKS[k][1],w=waits[k]??={at:0,rides:[],hours:null,day:'',bad:false};
+  if(DEMO){Object.assign(w,DEMO.park(k),{at:Date.now()});parkList();return}
+  try{
+    const today=parkDay(new Date()),[live,plan]=await Promise.all([getJSON(`https://api.themeparks.wiki/v1/entity/${id}/live`),w.day===today?null:getJSON(`https://api.themeparks.wiki/v1/entity/${id}/schedule`).catch(()=>null)]);
+    w.rides=live.liveData.filter(r=>r.queue?.STANDBY&&(r.entityType==='ATTRACTION'||r.queue.STANDBY.waitTime!=null)).map(r=>({
+      name:r.name.replace(/[\u2122\u00ae]/g,'').replace(/[\u2018\u2019]/g,"'").replace(/[\u2013\u2014]/g,'-'),state:r.status,wait:r.status==='OPERATING'?r.queue.STANDBY.waitTime:null,
+      solo:r.queue.SINGLE_RIDER?.waitTime??null,lane:[r.queue.RETURN_TIME,r.queue.PAID_RETURN_TIME].find(q=>q?.state==='AVAILABLE'&&q.returnStart)?.returnStart||null,price:r.queue.PAID_RETURN_TIME?.state==='AVAILABLE'?r.queue.PAID_RETURN_TIME.price?.formatted||'':''}));
+    if(plan){w.hours=plan.schedule.filter(s=>s.date===today);w.day=today}
+    w.at=Date.now();w.bad=false;
+  }catch(e){w.bad=true;throw e}
+  finally{if(cur==='parks'&&!sub&&k===parkAt)parkList(true)}
+}
+function parkOpen(w){ // today's hours in one line
+  const o=w.hours?.find(s=>s.type==='OPERATING');if(!o)return'';
+  const t=v=>clockOf(new Date(v),PARK_TIME),n=Date.now(),from=Date.parse(o.openingTime),to=Date.parse(o.closingTime);
+  const early=w.hours.find(s=>/early/i.test(s.description||'')&&n<from),late=w.hours.find(s=>/extended/i.test(s.description||'')&&n<Date.parse(s.closingTime));
+  return(n<from?`OPENS ${t(o.openingTime)}, CLOSES ${t(o.closingTime)}`:n<to?`OPEN UNTIL ${t(o.closingTime)}`:'CLOSED FOR THE DAY')+(early?`  EARLY ENTRY ${t(early.openingTime)}`:late?`  EXTENDED HOURS TO ${t(late.closingTime)}`:'')
+}
+function parkList(keep){
+  const box=$('parks'),top=keep?box.scrollTop:0,w=waits[parkAt];box.textContent='';let n=0;
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},step=e=>{e.style.setProperty('--n',keep?0:Math.min(n++,20)*.6);return e},say=t=>box.append(step(el('p','',t)));
+  $('navView').textContent=parkSort==='wait'?'A TO Z':'LONGEST';
+  const tabs=el('div','tabs');PARKS.forEach(([name],i)=>{const b=step(el('button','',name));b.setAttribute('aria-current',i===parkAt);b.addEventListener('click',()=>{if(i===parkAt)return;parkAt=i;store('park',i);parkList();parkFresh()});tabs.append(b)});box.append(tabs);
+  if(!w?.at){say(w?.bad?"CAN'T REACH THE WAIT TIMES RIGHT NOW":'ASKING FOR WAIT TIMES');return}
+  const hours=parkOpen(w);if(hours)say(hours);say('');
+  const row=(r,right,cls='')=>{
+    const p=step(el('p','race bird'+cls)),t=v=>clockOf(new Date(v),PARK_TIME),more=[r.solo!=null&&r.state==='OPERATING'?`SINGLE RIDER ${r.solo} MIN`:'',r.lane?`LIGHTNING LANE ${t(r.lane)}${r.price?' '+r.price:''}`:''].filter(Boolean).join('   ');
+    p.append(el('b','',r.name.toUpperCase()),el('span','',right));if(more)p.append(el('small','',more));box.append(p);
+  };
+  const az=(a,b)=>a.name.localeCompare(b.name),open=w.rides.filter(r=>r.state==='OPERATING').sort((a,b)=>parkSort==='wait'?(b.wait??-1)-(a.wait??-1)||az(a,b):az(a,b));
+  for(const r of open)row(r,r.wait==null?'OPEN':r.wait+' MIN');
+  if(!open.length)say('NO RIDES OPEN RIGHT NOW');
+  for(const [state,word] of [['DOWN','DOWN'],['CLOSED','CLOSED'],['REFURBISHMENT','CLOSED FOR REPAIRS']]){
+    const l=w.rides.filter(r=>r.state===state).sort(az);if(l.length)say('');for(const r of l)row(r,word,' gone');
+  }
+  say('');say(DEMO?'SAMPLE TIMES, NOT LIVE':`${w.bad||Date.now()-w.at>9e5?'LAST UPDATE':'UPDATED'} ${clockOf(new Date(w.at))}`);
+  if(new Date().toLocaleDateString([],{timeZone:PARK_TIME,hour:'numeric'})!==new Date().toLocaleDateString([],{hour:'numeric'}))say('PARK HOURS ARE IN FLORIDA TIME');
+  box.scrollTop=top;
+}
+const parkFresh=()=>refresh('park'+parkAt,waits[parkAt]?.at||0,29e4,loadPark);
+
 /* ---- screen saver: circuits drawing themselves, a star field, or a flock ---- */
 const saver={start:null,kind:'',k:0,t0:0,stars:[],flock:[]};
 const WINGS=['#.........# ##.......## .###...###. ...#####... .....#.....','........... ...##.##... ..#######.. ###..#..### #.........#'];
 function saverDraw(t,dt){
   now=t;cx.clearRect(0,0,W,H);cx.fillStyle=glow;cx.strokeStyle=glow;cx.shadowColor=glow;
   if(saver.start===null){
-    saver.start=t;saver.t0=t;saver.k=Math.floor(Math.random()*TRACKS.length);
+    saver.start=t;saver.t0=t;saver.pick=['CIRCUITS','STARS','BIRDS'][Math.floor(Math.random()*3)]; // RANDOM: one for the whole visit
+    saver.k=Math.floor(Math.random()*TRACKS.length);
     saver.stars=Array.from({length:170},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
     saver.flock=Array.from({length:15},(_,i)=>{const side=i%2?1:-1,row=Math.ceil(i/2);return{dx:-row*46-Math.random()*14,dy:side*row*24+Math.random()*12,p:Math.random()*6,s:.8+Math.random()*.5}});
   }
-  const kinds=['CIRCUITS','STARS','BIRDS'],kind=set.SAVER==='MIX'?kinds[Math.floor((t-saver.start)/20)%3]:set.SAVER;
+  const kind=set.SAVER==='RANDOM'?saver.pick:set.SAVER;
   if(kind!==saver.kind){saver.kind=kind;saver.t0=t}
   const e=t-saver.t0;
   if(kind==='CIRCUITS'){
@@ -1388,10 +1450,11 @@ function saverDraw(t,dt){
 }
 
 function keepFresh(){
-  if(cur==='f1'||cur==='dash')refresh('f1',f1.at,432e5,loadF1);
+  if(cur==='f1'||cur==='dash'&&isOn('f1'))refresh('f1',f1.at,432e5,loadF1);
   if(cur==='results')refresh('results',liveRes?.at||0,216e5,loadResults);
-  if((cur==='weather'||cur==='dash')&&place)refresh('weather',sky.at,9e5,loadSky);
-  if((cur==='birds'||cur==='dash')&&me&&(place||here)&&!DEMO)refresh('birds',BIRDS.at,18e5,loadBirds);
+  if((cur==='weather'||cur==='dash'&&isOn('weather'))&&place)refresh('weather',sky.at,9e5,loadSky);
+  if(cur==='parks')parkFresh();
+  if((cur==='birds'||cur==='dash'&&isOn('birds'))&&me&&(place||here)&&!DEMO)refresh('birds',BIRDS.at,18e5,loadBirds);
 }
 setInterval(keepFresh,60000);
 function clockDraw(t){ // the time, alone on the screen, as large as fits
@@ -1586,18 +1649,20 @@ function menu(open){
 }
 const gridLabel=cv.getAttribute('aria-label');
 function go(app){ // switch between 'file', 'clock' and 'setup'
+  if(!isOn(app))app='dash';
   if(app==='count'&&lastApp!=='count')backTo=lastApp;
   if(app!=='setup'&&app!=='saver')lastApp=app;
   clock=app==='clock';setup=app==='setup';count=app==='count';cur=app;sub='';view=null;navSeen='';editing=false;clearSel();drawing=false;shownTime='';
   const c=$('tube').classList;
   for(const a of Object.keys(APPS))if(a!=='file')c.toggle(a,a===app);
-  c.toggle('away',app!=='file');c.remove('editing','city','account','hello','credits','season','podium','gate','radar','nobirds');
+  c.toggle('away',app!=='file');c.remove('editing','city','account','hello','credits','apps','season','podium','gate','radar','nobirds');
   $('navView').textContent='SEASON';$('navNow').classList.add('steady');
   if(app==='file')cv.setAttribute('aria-label',gridLabel);
   $('goSetup').setAttribute('aria-current',setup);
   for(const b of $('menuApps').children)b.setAttribute('aria-current',b.dataset.app===app);
   if(app==='results'){resShow('gate');loadHist();yearUI()}
   if(app==='birds')birdList();
+  if(app==='parks')parkList();
   if(app==='saver')saver.start=null;
   if(setup)$('echo').textContent='';
   if(count&&!event)edit();
@@ -1621,10 +1686,11 @@ function saveEvent(){
   event={name,date};store('countdown',event);store('countdown-draft');touch();document.activeElement.blur();go('count');
 }
 let pageFrom='dash';
-function page(k){if(cur==='file')go('dash');if(sub||editing){const f=pageFrom;go(cur);if(['city','account','hello','credits'].includes(sub))sub='';pageFrom=f}$('tube').classList.remove('city','account','hello','credits');pageFrom=cur;open(k)} // a page over the current app, which it returns to
+function page(k){if(cur==='file')go('dash');if(sub||editing){const f=pageFrom;go(cur);if(['city','account','hello','credits','apps'].includes(sub))sub='';pageFrom=f}$('tube').classList.remove('city','account','hello','credits','apps');pageFrom=cur;open(k)} // a page over the current app, which it returns to
 function open(view){sub=view;$('tube').classList.add(view)} // a text page on top of the current app
 $('navView').addEventListener('click',()=>{ // race week or the whole season
   if(cur==='results'){resShow(resView==='list'?'standings':'list');return}
+  if(cur==='parks'){parkSort=parkSort==='wait'?'az':'wait';parkList();return}
   if(cur==='birds'){birdPick=null;birdTab=birdTab==='rare'?'needs':'rare';birdList();return}
   if(sub==='season'){const v=view;go('f1');view=v;viewAt=Date.now();return} // back to the race you came from
   open('season');seasonList();$('navView').textContent='RACE WEEK';
@@ -1642,15 +1708,16 @@ $('cityBtn').addEventListener('click',()=>{menu(false);askPlace()});
   n=0;$('hello').innerHTML=line('REFINEMENT TERMINAL 1.0')+line('')+line('HELLO, <span id="helloWho"></span>')+line('')+line('THIS DEVICE ALREADY HAS SOME SETTINGS SAVED. ADD THEM TO YOUR ACCOUNT?')+line('')
     +row(1,'data-do="yes"','YES, ADD THEM')+row(2,'data-do="no"','NO, START CLEAN');
   n=0;const gap=()=>line('');$('credits').innerHTML=line('REFINEMENT TERMINAL 1.0')+gap()+line('C:\\&gt;CREDITS')+gap()+[
-    ['BIRD SIGHTINGS','EBIRD.ORG, CORNELL LAB OF ORNITHOLOGY'],
-    ['WEATHER','OPEN-METEO.COM (CC BY 4.0)'],
-    ['STREET MAP','OPENFREEMAP, OPENMAPTILES, (C) OPENSTREETMAP CONTRIBUTORS'],
-    ['F1 SCHEDULE AND RESULTS','JOLPICA F1'],
+    ['BIRD SIGHTINGS','<a href="https://ebird.org" target="_blank" rel="noopener">EBIRD.ORG</a>, CORNELL LAB OF ORNITHOLOGY'],
+    ['WEATHER','<a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO.COM</a> (CC BY 4.0)'],
+    ['STREET MAP','<a href="https://openfreemap.org" target="_blank" rel="noopener">OPENFREEMAP</a>, <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">(C) OPENMAPTILES</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">(C) OPENSTREETMAP CONTRIBUTORS</a>'],
+    ['F1 SCHEDULE AND RESULTS','<a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener">JOLPICA F1</a>'],
+    ['DISNEY WORLD WAIT TIMES','<a href="https://www.themeparks.wiki/" target="_blank" rel="noopener">POWERED BY THEMEPARKS.WIKI</a>'],
     ['F1 HISTORY','TRACINGINSIGHTS RACEDATA, RESHAPED FOR THIS APP (CC BY-NC-SA 4.0)'],
     ['CIRCUITS','BACINGER/F1-CIRCUITS, (C) 2019-2025 TOMISLAV BACINGER (MIT)'],
     ['OLD CIRCUITS','JULESR0Y/F1-CIRCUITS-SVG, RESHAPED (CC BY 4.0)'],
     ['CIRCUIT ANGLES','FASTF1 AND MULTIVIEWER']].map(([a,b])=>line(a+':')+line(b)+gap()).join('')
-    +line('NOT CONNECTED WITH FORMULA 1 OR EBIRD')+gap()+row(0,'','EXIT');
+    +line('NOT CONNECTED WITH FORMULA 1, EBIRD OR DISNEY')+gap()+row(0,'','EXIT');
 }
 function apply(){
   if(!COLORS[set.COLOR])set.COLOR='BLUE';
@@ -1659,6 +1726,7 @@ function apply(){
   document.documentElement.style.setProperty('--tube',tube);
   $('tube').classList.toggle('noscan',set.SCAN==='OFF');
   OPTIONS.forEach((o,i)=>$('value'+i).textContent=set[o.key]);
+  {const all=Object.keys(APPS).filter(k=>!ALWAYS.includes(k));$('valueApps').textContent=set.OFF.length?`${all.length-set.OFF.length} OF ${all.length} ON`:'ALL ON';for(const b of $('menuApps').children)b.hidden=!isOn(b.dataset.app)}
   $('valuePlace').textContent=place?.name.toUpperCase()||'NOT SET';$('valueUser').textContent=me?me.username.toUpperCase():'SIGNED OUT';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',tube);keepLit();
 }
@@ -1667,7 +1735,7 @@ function apply(){
   const line=t=>`<p style="--n:${n++}">${t}</p>`,dots='<u aria-hidden="true">'+'.'.repeat(120)+'</u>';
   const more=(k,at,t,v='')=>`<button ${at} style="--n:${n++}"><span>${k}</span><span>${t}</span>${v&&dots+`<span id="${v}"></span>`}</button>`;
   $('setup').innerHTML=line('REFINEMENT TERMINAL 1.0')+line('ALL CIRCUITS READY')+line('')+line('C:\\&gt;SETTINGS')+line('')
-    +(DEMO?'':more('A','data-do="account"','ACCOUNT','valueUser'))+more('L','data-do="place"','LOCATION','valuePlace')+(DEMO?'<span id="valueUser" hidden></span>':'')
+    +(DEMO?'':more('A','data-do="account"','ACCOUNT','valueUser'))+more('L','data-do="place"','LOCATION','valuePlace')+more('P','data-do="apps"','APPS','valueApps')+(DEMO?'<span id="valueUser" hidden></span>':'')
     +OPTIONS.map((o,i)=>`<button data-n="${i+1}" style="--n:${n++}"><span>${i+1}</span><span>${o.name}</span>${dots}<span id="value${i}"></span></button>`).join('')
     +more(OPTIONS.length+1,`data-n="${OPTIONS.length+1}"`,'RESTORE DEFAULTS')+more('C','data-do="credits"','CREDITS')+more(0,'data-n="0"','EXIT')
     +line('')+line('PICK A LINE TO CHANGE')+line('C:\\&gt;<span id="echo" aria-live="polite"></span><span class="cur"></span>');
@@ -1692,12 +1760,12 @@ $('edit').addEventListener('keydown',e=>{
 });
 $('setup').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.do){({account:askAccount,place:askPlace,credits:()=>{page('credits');$('credits').scrollTop=0}})[b.dataset.do]();return}
+  if(b.dataset.do){({account:askAccount,place:askPlace,apps:()=>{page('apps');appList();$('apps').scrollTop=0},credits:()=>{page('credits');$('credits').scrollTop=0}})[b.dataset.do]();return}
   const n=+b.dataset.n;
   if(!n){go(lastApp);return}
   const o=OPTIONS[n-1];
   if(o){set[o.key]=o.values[(o.values.indexOf(set[o.key])+1)%o.values.length];$('echo').textContent=`SET ${o.key}=${set[o.key]}`}
-  else{for(const p of OPTIONS)set[p.key]=p.values[0];$('echo').textContent='DEFAULTS RESTORED'}
+  else{for(const p of OPTIONS)set[p.key]=p.values[0];set.OFF=[];$('echo').textContent='DEFAULTS RESTORED'}
   apply();store('screen-settings',set);touch();
 });
 $('goSetup').addEventListener('click',()=>{
@@ -1724,13 +1792,14 @@ function useRow(r){
   const p=r.place_name?{name:r.place_name,lat:r.lat,lon:r.lng}:null;
   if(p?.name!==place?.name||p?.lat!==place?.lat||p?.lon!==place?.lon)setPlace(p,true);
   for(const o of OPTIONS)if(o.values.includes(r.settings?.[o.key]))set[o.key]=r.settings[o.key];
+  set.OFF=offList(r.settings?.OFF);
   store('screen-settings',set);apply();
   event=r.countdown?.name&&goodDate(r.countdown.date)?r.countdown:null;store('countdown',event);
   life=new Set(r.life_list||[]);store('life-list',life.size?[...life]:null);
 }
 function wipe(){ // someone else's things don't stay behind on a shared screen
   for(const k of MINE)store(k);store('owner');store('dirty');
-  event=null;life=new Set();setPlace(null,true);for(const o of OPTIONS)set[o.key]=o.values[0];apply();
+  event=null;life=new Set();setPlace(null,true);for(const o of OPTIONS)set[o.key]=o.values[0];set.OFF=[];apply();
 }
 async function push(){
   if(!me||recall('owner')!==me.id)return;const stamp=++pushing;
@@ -1744,13 +1813,13 @@ async function pull(){
   const row=await cloud.get();if(me?.id!==id)return;pulled=Date.now();
   if(owner&&owner!==id)wipe();
   if(row){useRow(row);store('owner',id)}
-  else if(!owner&&(place||event||life.size||OPTIONS.some(o=>set[o.key]!==o.values[0]))){ask();return}
+  else if(!owner&&(place||event||life.size||set.OFF.length||OPTIONS.some(o=>set[o.key]!==o.values[0]))){ask();return}
   else{store('owner',id);push()}
   settle();
 }
 function settle(){ // once it is clear whose screen this is
   if(cur==='count'&&!event)go('dash');else if(cur==='birds'&&!sub)birdList();
-  if(!place&&!sub&&!editing&&cur!=='setup')askPlace();else keepFresh();
+  if(!place&&!sub&&!editing&&cur!=='setup'&&(isOn('weather')||isOn('birds')))askPlace();else keepFresh();
 }
 function ask(){page('hello');$('helloWho').textContent=me.username.toUpperCase()}
 async function account(){
@@ -1781,6 +1850,19 @@ $('account').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName
 $('hello').addEventListener('click',e=>{
   const k=e.target.closest('button')?.dataset.do;if(!k||!me)return;
   if(k==='no')wipe();store('owner',me.id);store('dirty',1);push();go(pageFrom==='hello'?'dash':pageFrom);settle();
+});
+function appList(){ // Settings, Apps: each one on or off
+  const box=$('apps'),top=box.scrollTop,first=!box.children.length;box.textContent='';let n=0;
+  const add=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;e.style.setProperty('--n',first?n++:0);box.append(e);return e},span=(b,t,tag='span')=>{const e=document.createElement(tag);e.textContent=t;b.append(e)};
+  add('p','REFINEMENT TERMINAL 1.0');add('p','');add('p','C:\\>APPS');add('p','');
+  Object.entries(APPS).filter(([k])=>!ALWAYS.includes(k)).forEach(([k,a],i)=>{const b=add('button');b.dataset.k=k;b.setAttribute('aria-pressed',isOn(k));span(b,i+1);span(b,a.name.toUpperCase());span(b,'.'.repeat(60),'u');span(b,isOn(k)?'ON':'OFF')});
+  const b=add('button');span(b,0);span(b,'EXIT');
+  add('p','');add('p','OFF HIDES AN APP FROM THE MENU AND DASHBOARD');box.scrollTop=top;
+}
+$('apps').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(!k){go('setup');return}
+  set.OFF=isOn(k)?[...set.OFF,k]:set.OFF.filter(x=>x!==k);
+  apply();store('screen-settings',set);touch();appList();$('apps').querySelector(`[data-k=${k}]`).focus({focusVisible:false});
 });
 $('credits').addEventListener('click',e=>{if(e.target.closest('button'))go(pageFrom)});
 
@@ -1838,7 +1920,7 @@ addEventListener('online',()=>{if(me&&recall('dirty'))push();keepFresh()});
 for(const n of ['pointerdown','pointermove','keydown','wheel'])addEventListener(n,()=>{quiet=Date.now();if(n==='pointerdown')keepLit()},{capture:true,passive:true});
 setInterval(()=>{
   const wait=parseInt(set.AUTOSAVE)*6e4;
-  if(wait&&on&&!booting&&!sub&&!editing&&!setup&&cur!=='saver'&&$('menu').hidden&&Date.now()-quiet>wait)go('saver');
+  if(wait&&on&&!booting&&!sub&&!editing&&!setup&&cur!=='saver'&&isOn('saver')&&$('menu').hidden&&Date.now()-quiet>wait)go('saver');
 },5000);
 // startup text: each step is [pause before it in ms, what it does]
 function boot(){
@@ -1848,8 +1930,8 @@ function boot(){
   let p;const line=t=>{p=document.createElement('p');p.textContent=t;box.append(p)};
   const check=(a,b)=>[[170,()=>line(a.padEnd(17,'.'))],[200,()=>p.textContent+=' '+b]];
   // really try each service now, and report what came back; the line fills in late if the answer is slow
-  tried.f1=Date.now();if(place)tried.weather=Date.now();
-  const links=[['F1 API',loadF1()],['WEATHER API',place?loadSky():getJSON('https://geocoding-api.open-meteo.com/v1/search?name=London&count=1')]]
+  const f1On=isOn('f1')||isOn('results'),skyOn=isOn('weather');if(f1On)tried.f1=Date.now();if(place&&skyOn)tried.weather=Date.now();
+  const links=[...(f1On?[['F1 API',loadF1()]]:[]),...(skyOn?[['WEATHER API',place?loadSky():getJSON('https://geocoding-api.open-meteo.com/v1/search?name=London&count=1')]]:[])]
     .map(([name,job])=>({name,done:job.then(()=>'ONLINE',()=>'OFFLINE')}));
   const link=l=>[[170,()=>line(l.name.padEnd(17,'.'))],[260,()=>{const at=p;l.done.then(v=>at.textContent+=' '+v)}]];
   const steps=[[350,()=>line('REFINEMENT TERMINAL 1.0')],[250,()=>line('')],[150,()=>line('MEMORY TEST 0K')]];
@@ -1888,6 +1970,7 @@ try{
   const o=JSON.parse(localStorage.getItem('rt.number-boxes'));
   if(o&&o.b.length===4){boxes=o.b.map(b=>b.map(Number));for(const [k,v] of o.d)digits.set(k,v===''?'':Number(v))}
 }catch{}
+try{const v=JSON.parse(localStorage.getItem('rt.screen-settings'));for(const o of OPTIONS)if(o.values.includes(v?.[o.key]))set[o.key]=v[o.key];set.OFF=offList(v?.OFF)}catch{}
 layout();show();
 let mode='';try{mode=localStorage.getItem('rt.screen-mode')}catch{}
 {
@@ -1901,7 +1984,6 @@ let mode='';try{mode=localStorage.getItem('rt.screen-mode')}catch{}
   go((APPS[mode]&&!['setup','saver','count'].includes(mode))||mode==='count'&&(event||d)?mode:'dash');
   if(count&&d)edit({name:String(d.name||''),date:goodDate(d.date)?d.date:''}); // pick up where typing stopped
 }
-try{const v=JSON.parse(localStorage.getItem('rt.screen-settings'));for(const o of OPTIONS)if(o.values.includes(v?.[o.key]))set[o.key]=v[o.key]}catch{}
 apply();boot();
 if(WA&&!DEMO){WA.onChange(account);WA.ready.then(account)}
 const ro=new ResizeObserver(layout);ro.observe(cv);ro.observe($('dock'));
