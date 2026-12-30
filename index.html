@@ -29,6 +29,11 @@ window.APPS=[
    about:'Games to play together, online from your own phones or passed around one phone, plus tools for the games on your table. Pop Quiz trivia, a Daily Quiz, Wordy, Chess, Four in a Row, Deal and Golf, with Eights and Prism on the way, all under one account.',
    shots:[['screens/games-1.jpg','Your turns, today\'s quiz and recent games at a glance.'],['screens/games-2.jpg','Pick a game to play online, on one phone, or solo.'],['screens/games-3.jpg','Chess and other games pick up right where you left off.']],
    how:[['Pick a game','Open Play and choose Online, Local or Solo. Every game shows how many can play.'],['Play the daily','The yellow card on Home has today\'s quiz. Same questions for everyone, one go each.'],['Take your turn','Games with family wait for you. Your turn shows up on Home with a yellow button.'],['Grab a tool','Timers and score keepers for board games live under Tools. Recent ones show on Home.']]},
+  {id:'refinement-terminal', slug:'refinement-terminal', guest:true, name:'Refinement Terminal', desc:'An old computer screen for your desk, with the time, weather, Formula 1 and rare birds nearby.', url:'./refinement-terminal/', color:'#97E9FF',
+   tagline:'A glowing old computer for your desk.',
+   about:'Turn a phone or iPad into a glowing old computer terminal. The dashboard shows the time, the weather, the next Formula 1 race and a countdown to your big day, and it lights up when a rare bird is reported near you. There\'s a race schedule with no spoilers, results back to 1950 behind a warning, a street map of rare birds, and a screen full of numbers to sort. Works without an account; sign in for birds and to keep your settings on every device.',
+   shots:[['screens/refinement-terminal-1.jpg','Everything at a glance, with an alert for rare birds nearby.'],['screens/refinement-terminal-2.jpg','Rare birds on a street map, with the ones you\'ve never seen marked NEW.'],['screens/refinement-terminal-3.jpg','Sort the numbers. Draw over nine and drop them in a box.']],
+   how:[['Set your location','Tap the weather tile and type a town or ZIP code. It\'s used for weather and birds.'],['Pick an app','The button in the top corner opens the menu: clock, weather, F1, birds, countdown and more.'],['Find rare birds','Sign in, then open Birds. Import your eBird life list from the menu to see which would be new for you.'],['Leave it on your desk','Add it to your Home Screen to fill the display. Settings has screen colors and a screen saver.']]},
   {id:'fireplace', name:'Pixel Fireplace', desc:'A cozy pixel-art fireplace. Toss on logs, strike a match and toast marshmallows.', url:'./fireplace/', color:'#F0A040',
    tagline:'Pull up a chair by the fire.',
    about:'A crackling pixel-art fireplace that fills the whole screen. Stack the logs, strike a match and watch it catch, then toast a marshmallow until it\'s golden (or on fire). Pick a brick, stone or Christmas fireplace, choose how long each log burns, and listen to it pop and hiss. Type commands on a keyboard, or tap the icons on a phone or iPad. No account needed.',
@@ -469,6 +474,7 @@ const ICONS={
     <circle cx="32" cy="35" r="4.6" fill="#2A1B6B"/><circle cx="58" cy="35" r="4.6" fill="#2A1B6B"/><circle cx="45" cy="48" r="4.6" fill="#2A1B6B"/><circle cx="32" cy="61" r="4.6" fill="#2A1B6B"/><circle cx="58" cy="61" r="4.6" fill="#2A1B6B"/></g>
     <circle cx="77" cy="62" r="7.5" fill="#3FE0C5"/><path d="M70 83 C70 73 84 73 84 83 Z" fill="#3FE0C5"/><rect x="67" y="82" width="20" height="5" rx="2.5" fill="#3FE0C5"/></svg>`,
   volleyball:`<svg viewBox="0 0 1024 1024"><image href="./volleyball/icon-512.png" width="1024" height="1024"/></svg>`,
+  'refinement-terminal':`<svg viewBox="0 0 512 512"><image href="./refinement-terminal/icons/icon-512.png" width="512" height="512"/></svg>`,
   fireplace:`<svg viewBox="0 0 1024 1024"><image href="./fireplace/icon-512.png" width="1024" height="1024"/></svg>`,
   watchmaker:`<svg viewBox="0 0 1024 1024"><image href="./watchmaker/icon-512.png" width="1024" height="1024"/></svg>`,
   f1:`<svg viewBox="0 0 100 100"><defs><linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF2A1F"/><stop offset="1" stop-color="#B30500"/></linearGradient><pattern id="chk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#fff"/><rect x="3" y="3" width="3" height="3" fill="#fff"/></pattern></defs>
@@ -496,7 +502,7 @@ function adminTile(){
   <div class="foot"><span class="stat on">Site admin only</span><span class="open">Open ${ARROW}</span></div></div></a>`; }
 function tileStatus(a,s){
   if(a.soon) return '';
-  if(!a.slug||!window.WebApps||!WebApps.me) return '';
+  if(!a.slug||a.guest||!window.WebApps||!WebApps.me) return '';
   if(!s) return '';
   if(s.status==='active') return `<span class="stat on">✓ Joined${s.role==='admin'?' · admin':''}</span>`;
   if(s.status==='pending') return `<span class="stat wait">Request sent</span>`;
@@ -742,7 +748,7 @@ const armedAt={};
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-a]'); if(!t||!WA) return; const a=t.dataset.a;
   if(a==='join'){ e.preventDefault(); e.stopPropagation(); if(!WA.me){ openDialog('in'); return; }
-    busy(t,async()=>{ try{ const st=await WA.join(t.dataset.app); toast(st==='active'?'Joined.':'Request sent. An admin will approve it.'); await loadStatus(); if(location.hash==='#account') drawAccount(); const m=location.hash.match(/^#app\/(\w+)/); if(m) drawApp(m[1]); }catch(x){ toast(x.message); } }); return; }
+    busy(t,async()=>{ try{ const st=await WA.join(t.dataset.app); toast(st==='active'?'Joined.':'Request sent. An admin will approve it.'); await loadStatus(); if(location.hash==='#account') drawAccount(); const m=location.hash.match(/^#app\/([\w-]+)/); if(m) drawApp(m[1]); }catch(x){ toast(x.message); } }); return; }
   if(a==='me'){ if(WA.me) location.hash='#account'; else openDialog('in'); }
   else if(a==='home'){ location.hash=''; }
   else if(a==='close') closeDialog();
@@ -766,13 +772,13 @@ document.addEventListener('change',async e=>{
 $('#dlg').addEventListener('click',e=>{ if(e.target.id==='dlg') closeDialog(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#dlg').hidden) closeDialog(); });
 addEventListener('hashchange',route);
-if(WA){ WA.onChange(()=>{ loadStatus().then(()=>{ const m=location.hash.match(/^#app\/(\w+)/); if(m&&!$('#pp').hidden) drawApp(m[1]); }); route(); }); WA.ready.then(()=>{ loadStatus(); route(); }); } else drawMe();
+if(WA){ WA.onChange(()=>{ loadStatus().then(()=>{ const m=location.hash.match(/^#app\/([\w-]+)/); if(m&&!$('#pp').hidden) drawApp(m[1]); }); route(); }); WA.ready.then(()=>{ loadStatus(); route(); }); } else drawMe();
 // ================= app detail pages =================
 const XSVG='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function ppCta(a){
   if(a.soon) return `<span class="st" style="color:var(--muted)">Coming soon</span>`;
   const go=`<button class="btn pri" data-a="go" data-url="${esc(a.url)}">Open ${esc(a.name)}</button>`;
-  if(!a.slug) return go;
+  if(!a.slug||a.guest) return go;   // guest: works without an account, and joins by itself on sign-in
   if(!WA||!WA.me) return `<button class="btn pri" data-a="me">Sign in to ${a.request?'request':'join'}</button>`;
   const s=STATUS[a.slug];
   if(s&&s.status==='active') return go;
@@ -803,7 +809,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#pp').hidden&&$('#dlg').hidden) closeApp();
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-a=go]')){ e.preventDefault(); e.target.click(); } });
-function appRoute(){ const m=location.hash.match(/^#app\/(\w+)/); if(m&&APPS.some(a=>a.id===m[1])) openApp(m[1]); else closeApp(); }
+function appRoute(){ const m=location.hash.match(/^#app\/([\w-]+)/); if(m&&APPS.some(a=>a.id===m[1])) openApp(m[1]); else closeApp(); }
 addEventListener('hashchange',appRoute); appRoute();
 
 </script>
