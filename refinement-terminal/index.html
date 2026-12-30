@@ -837,7 +837,7 @@ cv.addEventListener('click',e=>{
   if(!k)return;
   e.stopImmediatePropagation(); // so the app being opened doesn't take the same tap
   go(k.app);
-  if(k.bird){birdTab='rare';birdMap=true;const i=mapBirds().findIndex(b=>b.name===k.bird.name);birdPick=i<0?null:i;birdList();cam.tab='';cam.next=birdPick}
+  if(k.bird){birdTab='rare';birdMap=true;pin=k.bird;const i=mapBirds().findIndex(b=>b.name===k.bird.name);birdPick=i<0?null:i;birdList();cam.tab='';cam.next=birdPick}
 });
 
 /* ---- F1 results: the one app that shows them, and only after a yes ---- */
@@ -1007,7 +1007,7 @@ function setBirds(d,at,live){ // times come as the clock read where the bird was
   const zone=sky.live&&sky.data.utc_offset_seconds!=null?sky.data.utc_offset_seconds*1000:-new Date().getTimezoneOffset()*6e4;
   const read=l=>l.map(b=>placeBird({...b,hours:b.hours??Math.max(0,Math.floor((Date.now()+zone-Date.parse(b.when.replace(' ','T')+(b.when.length>10?':00Z':'T12:00:00Z')))/36e5))})).filter(b=>b.mi<=MILES);
   BIRDS.all=read(d.rare).sort(latest);BIRDS.rare=once(BIRDS.all);
-  BIRDS.needs=once(read(d.recent).filter(b=>!/\bsp\.|\/| x /.test(b.sci)));BIRDS.at=at;BIRDS.live=live;
+  BIRDS.needs=once(read(d.recent).filter(b=>!/\bsp\.|\/| x /.test(b.sci)));BIRDS.at=at;BIRDS.live=live;pin=null;
 }
 let birdBusy=false,birdFault='';
 async function loadBirds(){
@@ -1023,12 +1023,13 @@ async function loadBirds(){
   }catch(e){birdFault='CAN\'T REACH EBIRD RIGHT NOW';throw e}
   finally{birdBusy=false;if(cur==='birds'&&!sub)birdList()}
 }
-function noBirds(){BIRDS.rare=[];BIRDS.all=[];BIRDS.needs=[];BIRDS.live=false;BIRDS.at=0;tried.birds=0;cam.set=false;birdPick=null;birdFault=''}
+function noBirds(){BIRDS.rare=[];BIRDS.all=[];BIRDS.needs=[];BIRDS.live=false;BIRDS.at=0;pin=null;tried.birds=0;cam.set=false;birdPick=null;birdFault=''}
 let birdTab='rare',birdMap=false,birdPick=null,life=new Set(recall('life-list')||[]);
 const seen=b=>life.has(b.sci.toLowerCase().split(' ').slice(0,2).join(' '))||life.has(b.name.toLowerCase().replace(/ \(.*\)$/,''));
 const isNew=b=>life.size>0&&!seen(b); // rare, and it would be a first for you
 const birdsNow=()=>(birdTab==='rare'?BIRDS.rare:BIRDS.needs.filter(b=>!seen(b))).slice().sort((a,b)=>birdTab==='rare'?latest(a,b):a.mi-b.mi);
-const mapBirds=()=>{const l=birdsNow().slice(0,H>W?10:12);return l};
+let pin=null; // the report behind the Dashboard alert, once tapped: the map shows that one, and shows it first
+const mapBirds=()=>{const l=birdsNow();return(pin&&birdTab==='rare'?[pin,...l.filter(b=>b.name!==pin.name)]:l).slice(0,H>W?10:12)};
 const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
 let blips=[];
 function tag(x,y,h,back,ink){ // a small NEW label; returns its width
