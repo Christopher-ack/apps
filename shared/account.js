@@ -87,7 +87,7 @@
                   { slug: 'arcade', name: 'Pocket Arcade', join_mode: 'open', sort: 6 },
                   { slug: 'gifbox', name: 'GIFbox', join_mode: 'open', sort: 5 },
                   { slug: 'volleyball', name: 'Volleyball Notebook', join_mode: 'open', sort: 7 },
-                  { slug: 'refinement-terminal', name: 'Refinement Terminal', join_mode: 'open', sort: 9 }];
+                  { slug: 'refinement-terminal', name: 'Terminal', join_mode: 'open', sort: 9 }];
     const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (_) { return null; } };
     const db = () => load() || { accounts: [], members: [], settings: { allow_signups: true }, session: null };
     const save = d => localStorage.setItem(KEY, JSON.stringify(d));
